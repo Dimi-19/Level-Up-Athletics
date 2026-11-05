@@ -65,7 +65,7 @@ const INITIAL_STATE: FormState = {
 const TOTAL_STEPS = 6;
 
 function inputClasses() {
-  return "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-white outline-none focus:border-emerald-500";
+  return "input-field mt-1 w-full";
 }
 
 export function OnboardingWizard({ fullName }: { fullName: string }) {
@@ -139,14 +139,14 @@ export function OnboardingWizard({ fullName }: { fullName: string }) {
           Skip for now
         </button>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
         <div
-          className="h-full bg-emerald-500 transition-all"
+          className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-300"
           style={{ width: `${(step / TOTAL_STEPS) * 100}%` }}
         />
       </div>
 
-      <div className="mt-6">
+      <div className="card animate-fade-in mt-6 !p-6">
         {step === 1 && (
           <div>
             <h1 className="text-2xl font-bold text-white">Hey {fullName}, let&apos;s get to know you</h1>
@@ -210,8 +210,8 @@ export function OnboardingWizard({ fullName }: { fullName: string }) {
                     key={opt.value}
                     className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 ${
                       form.experienceLevel === opt.value
-                        ? "border-emerald-500 bg-emerald-500/10"
-                        : "border-zinc-700 hover:border-zinc-500"
+                        ? "border-emerald-500/50 bg-emerald-500/10"
+                        : "border-white/10 hover:border-white/20"
                     }`}
                   >
                     <input
@@ -279,8 +279,8 @@ export function OnboardingWizard({ fullName }: { fullName: string }) {
                     key={opt.value}
                     className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 ${
                       form.primaryGoal === opt.value
-                        ? "border-emerald-500 bg-emerald-500/10"
-                        : "border-zinc-700 hover:border-zinc-500"
+                        ? "border-emerald-500/50 bg-emerald-500/10"
+                        : "border-white/10 hover:border-white/20"
                     }`}
                   >
                     <input
@@ -411,29 +411,15 @@ export function OnboardingWizard({ fullName }: { fullName: string }) {
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={back}
-          disabled={step === 1}
-          className="rounded-md border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:border-zinc-500 disabled:cursor-not-allowed disabled:opacity-30"
-        >
+        <button type="button" onClick={back} disabled={step === 1} className="btn-secondary disabled:cursor-not-allowed disabled:opacity-30">
           Back
         </button>
         {step < TOTAL_STEPS ? (
-          <button
-            type="button"
-            onClick={next}
-            className="rounded-md bg-emerald-500 px-5 py-2 text-sm font-semibold text-black hover:bg-emerald-400"
-          >
+          <button type="button" onClick={next} className="btn-primary !px-5">
             Next
           </button>
         ) : (
-          <button
-            type="button"
-            onClick={submit}
-            disabled={isPending}
-            className="rounded-md bg-emerald-500 px-5 py-2 text-sm font-semibold text-black hover:bg-emerald-400 disabled:opacity-50"
-          >
+          <button type="button" onClick={submit} disabled={isPending} className="btn-primary !px-5">
             {isPending ? "Saving..." : "Finish setup"}
           </button>
         )}
