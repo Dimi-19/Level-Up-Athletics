@@ -16,8 +16,8 @@ export default async function PublicPassportPage({ params }: { params: Promise<{
   if (!passport) notFound();
 
   return (
-    <div className="min-h-screen bg-black px-4 py-10">
-      <div className="mx-auto max-w-2xl">
+    <div className="min-h-screen px-4 py-10">
+      <div className="animate-fade-in mx-auto max-w-2xl">
         <PassportView snapshot={passport.snapshot} />
         <p className="mt-6 text-center text-xs text-zinc-600">Verified by Level Up Athletics</p>
       </div>

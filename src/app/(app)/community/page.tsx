@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Users, UserPlus, Shield } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getMyTeams } from "@/lib/queries";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { createTeam, joinTeam } from "../actions";
 
 export default async function CommunityPage({
@@ -15,15 +17,17 @@ export default async function CommunityPage({
   return (
     <div className="space-y-10">
       <div>
-        <h1 className="text-2xl font-bold text-white">Community</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
+          <Users className="h-6 w-6 text-blue-400" /> Community
+        </h1>
         <p className="mt-1 text-sm text-zinc-400">Your teams, roster, and shared schedule.</p>
       </div>
 
       {params.error && (
-        <p className="rounded-md border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">{params.error}</p>
+        <p className="rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">{params.error}</p>
       )}
 
-      {teams.length > 0 && (
+      {teams.length > 0 ? (
         <div>
           <h2 className="mb-3 font-semibold text-white">Your teams</h2>
           <ul className="grid gap-3 sm:grid-cols-2">
@@ -31,7 +35,7 @@ export default async function CommunityPage({
               <li key={team.id}>
                 <Link
                   href={`/teams/${team.id}`}
-                  className="block rounded-lg border border-zinc-800 bg-zinc-950 p-4 hover:border-zinc-600"
+                  className="block card-interactive"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-white">{team.name}</span>
@@ -45,11 +49,15 @@ export default async function CommunityPage({
             ))}
           </ul>
         </div>
+      ) : (
+        <EmptyState icon={Shield} title="No teams yet" description="Create one or join with an invite code below." />
       )}
 
       <div className="grid gap-6 sm:grid-cols-2">
-        <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-5">
-          <h2 className="font-semibold text-white">Create a team</h2>
+        <div className="card !p-5">
+          <h2 className="section-title">
+            <Shield className="h-4 w-4 text-zinc-500" /> Create a team
+          </h2>
           <p className="mt-1 text-sm text-zinc-400">
             You&apos;ll become the team&apos;s coach and get an invite code to share.
           </p>
@@ -63,7 +71,7 @@ export default async function CommunityPage({
                 name="name"
                 type="text"
                 required
-                className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-white outline-none focus:border-emerald-500"
+                className="input-field mt-1 w-full"
               />
             </div>
             <div>
@@ -74,20 +82,19 @@ export default async function CommunityPage({
                 id="sport"
                 name="sport"
                 type="text"
-                className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-white outline-none focus:border-emerald-500"
+                className="input-field mt-1 w-full"
               />
             </div>
-            <button
-              type="submit"
-              className="w-full rounded-md bg-emerald-500 px-3 py-2 font-semibold text-black transition hover:bg-emerald-400"
-            >
+            <button type="submit" className="btn-primary w-full">
               Create team
             </button>
           </form>
         </div>
 
-        <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-5">
-          <h2 className="font-semibold text-white">Join a team</h2>
+        <div className="card !p-5">
+          <h2 className="section-title">
+            <UserPlus className="h-4 w-4 text-zinc-500" /> Join a team
+          </h2>
           <p className="mt-1 text-sm text-zinc-400">Ask your coach or captain for the team&apos;s invite code.</p>
           <form action={joinTeam} className="mt-4 space-y-3">
             <div>
@@ -100,13 +107,10 @@ export default async function CommunityPage({
                 type="text"
                 required
                 placeholder="ABC123"
-                className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 uppercase text-white outline-none focus:border-emerald-500"
+                className="input-field mt-1 w-full uppercase"
               />
             </div>
-            <button
-              type="submit"
-              className="w-full rounded-md border border-zinc-600 px-3 py-2 font-semibold text-white transition hover:border-zinc-400"
-            >
+            <button type="submit" className="btn-secondary w-full">
               Join team
             </button>
           </form>
