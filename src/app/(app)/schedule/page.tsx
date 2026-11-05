@@ -1,15 +1,16 @@
 import Link from "next/link";
+import { Calendar, ChevronLeft, ChevronRight, Dumbbell, Footprints, Target, Trophy, Clapperboard, Moon, type LucideIcon } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import type { ScheduledSessionType } from "@/lib/supabase/types";
 import { addScheduledSession, deleteScheduledSession, toggleScheduledSession } from "./actions";
 
-const SESSION_TYPES: { value: ScheduledSessionType; label: string; href: string | null }[] = [
-  { value: "weight_room", label: "Weight Room", href: "/weight-room" },
-  { value: "run", label: "Run", href: "/running" },
-  { value: "skill", label: "Skill", href: "/training" },
-  { value: "game", label: "Game", href: null },
-  { value: "film_study", label: "Film Study", href: "/film-study" },
-  { value: "rest", label: "Rest", href: null },
+const SESSION_TYPES: { value: ScheduledSessionType; label: string; href: string | null; icon: LucideIcon; color: string }[] = [
+  { value: "weight_room", label: "Weight Room", href: "/weight-room", icon: Dumbbell, color: "#10b981" },
+  { value: "run", label: "Run", href: "/running", icon: Footprints, color: "#38bdf8" },
+  { value: "skill", label: "Skill", href: "/training", icon: Target, color: "#f59e0b" },
+  { value: "game", label: "Game", href: null, icon: Trophy, color: "#facc15" },
+  { value: "film_study", label: "Film Study", href: "/film-study", icon: Clapperboard, color: "#a78bfa" },
+  { value: "rest", label: "Rest", href: null, icon: Moon, color: "#71717a" },
 ];
 
 const TYPE_META = new Map(SESSION_TYPES.map((t) => [t.value, t]));
@@ -61,36 +62,29 @@ export default async function SchedulePage({
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Schedule</h1>
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
+            <Calendar className="h-6 w-6 text-emerald-400" /> Schedule
+          </h1>
           <p className="mt-1 text-sm text-zinc-400">Plan your week — tap a session to go log it.</p>
         </div>
         <div className="flex items-center gap-2">
-          <Link
-            href={`/schedule?week=${shiftDate(weekStart, -7)}`}
-            className="rounded-md border border-zinc-800 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900"
-          >
-            ← Prev week
+          <Link href={`/schedule?week=${shiftDate(weekStart, -7)}`} className="btn-secondary !px-3 !py-1.5">
+            <ChevronLeft className="h-4 w-4" />
           </Link>
-          <Link
-            href={`/schedule?week=${today}`}
-            className="rounded-md border border-zinc-800 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900"
-          >
+          <Link href={`/schedule?week=${today}`} className="btn-secondary !px-3 !py-1.5">
             This week
           </Link>
-          <Link
-            href={`/schedule?week=${shiftDate(weekStart, 7)}`}
-            className="rounded-md border border-zinc-800 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900"
-          >
-            Next week →
+          <Link href={`/schedule?week=${shiftDate(weekStart, 7)}`} className="btn-secondary !px-3 !py-1.5">
+            <ChevronRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
 
       {params.error && (
-        <p className="rounded-md border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">{params.error}</p>
+        <p className="rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">{params.error}</p>
       )}
 
-      <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+      <div className="card">
         <h2 className="font-semibold text-white">Add a scheduled session</h2>
         <form action={addScheduledSession} className="mt-3 flex flex-wrap items-end gap-3">
           <div className="flex flex-col">
@@ -99,14 +93,14 @@ export default async function SchedulePage({
               type="date"
               name="scheduledDate"
               defaultValue={today}
-              className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field"
             />
           </div>
           <div className="flex flex-col">
             <label className="text-xs text-zinc-500">Type</label>
             <select
               name="sessionType"
-              className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field"
             >
               {SESSION_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -121,7 +115,7 @@ export default async function SchedulePage({
               type="text"
               name="title"
               placeholder="optional"
-              className="w-40 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field w-40"
             />
           </div>
           <div className="flex flex-1 min-w-[160px] flex-col">
@@ -130,13 +124,10 @@ export default async function SchedulePage({
               type="text"
               name="notes"
               placeholder="optional"
-              className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field"
             />
           </div>
-          <button
-            type="submit"
-            className="rounded-md bg-emerald-600 px-4 py-1.5 text-sm font-medium text-black hover:bg-emerald-500"
-          >
+          <button type="submit" className="btn-primary">
             Add
           </button>
         </form>
@@ -149,7 +140,7 @@ export default async function SchedulePage({
           return (
             <div
               key={day}
-              className={`rounded-lg border p-3 ${isToday ? "border-emerald-700 bg-emerald-950/20" : "border-zinc-800 bg-zinc-950"}`}
+              className={`rounded-2xl border p-3 transition-colors ${isToday ? "border-emerald-500/30 bg-emerald-500/[0.06]" : "border-white/5 bg-white/[0.02]"}`}
             >
               <p className="text-xs font-semibold uppercase text-zinc-400">
                 {new Date(`${day}T00:00:00`).toLocaleDateString(undefined, { weekday: "short" })}
@@ -164,15 +155,15 @@ export default async function SchedulePage({
                 ) : (
                   daySessions.map((session) => {
                     const meta = TYPE_META.get(session.session_type);
+                    const Icon = meta?.icon;
                     const body = (
                       <div
-                        className={`rounded-md border px-2 py-1.5 ${
-                          session.is_completed
-                            ? "border-zinc-900 bg-black opacity-60"
-                            : "border-zinc-800 bg-black"
+                        className={`rounded-lg border px-2 py-1.5 transition ${
+                          session.is_completed ? "border-white/5 bg-black/20 opacity-60" : "border-white/10 bg-black/40 hover:border-white/20"
                         }`}
                       >
-                        <p className={`text-xs font-medium ${session.is_completed ? "text-zinc-500 line-through" : "text-white"}`}>
+                        <p className={`flex items-center gap-1.5 text-xs font-medium ${session.is_completed ? "text-zinc-500 line-through" : "text-white"}`}>
+                          {Icon && <Icon className="h-3 w-3 shrink-0" style={{ color: session.is_completed ? undefined : meta?.color }} />}
                           {meta?.label ?? session.session_type}
                         </p>
                         {session.title && <p className="text-xs text-zinc-500">{session.title}</p>}

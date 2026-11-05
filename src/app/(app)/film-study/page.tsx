@@ -1,5 +1,7 @@
+import { Clapperboard, Trash2 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { toEmbedUrl, withTimestamp } from "@/lib/videoEmbed";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { addClip, addFilmSession, deleteClip, deleteFilmSession } from "./actions";
 
 function formatTimestamp(totalSeconds: number): string {
@@ -42,18 +44,22 @@ export default async function FilmStudyPage({
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-white">Film Study</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
+          <Clapperboard className="h-6 w-6 text-violet-400" /> Film Study
+        </h1>
         <p className="mt-1 text-sm text-zinc-400">
           Link game or practice film, mark timestamped notes, and build a tagged library.
         </p>
       </div>
 
       {params.error && (
-        <p className="rounded-md border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">{params.error}</p>
+        <p className="rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">{params.error}</p>
       )}
 
-      <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-        <h2 className="font-semibold text-white">Add a film session</h2>
+      <div className="card">
+        <h2 className="section-title">
+          <Clapperboard className="h-4 w-4 text-zinc-500" /> Add a film session
+        </h2>
         <form action={addFilmSession} className="mt-3 flex flex-wrap items-end gap-3">
           <div className="flex flex-1 min-w-[180px] flex-col">
             <label className="text-xs text-zinc-500">Title</label>
@@ -62,7 +68,7 @@ export default async function FilmStudyPage({
               name="title"
               required
               placeholder="e.g. vs. Lincoln HS"
-              className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field"
             />
           </div>
           <div className="flex flex-1 min-w-[220px] flex-col">
@@ -72,7 +78,7 @@ export default async function FilmStudyPage({
               name="videoUrl"
               required
               placeholder="https://youtube.com/watch?v=..."
-              className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field"
             />
           </div>
           <div className="flex flex-col">
@@ -81,7 +87,7 @@ export default async function FilmStudyPage({
               type="text"
               name="opponent"
               placeholder="optional"
-              className="w-40 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field w-40"
             />
           </div>
           <div className="flex flex-col">
@@ -90,27 +96,24 @@ export default async function FilmStudyPage({
               type="date"
               name="sessionDate"
               defaultValue={new Date().toISOString().slice(0, 10)}
-              className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field"
             />
           </div>
-          <button
-            type="submit"
-            className="rounded-md bg-emerald-600 px-4 py-1.5 text-sm font-medium text-black hover:bg-emerald-500"
-          >
+          <button type="submit" className="btn-primary">
             Add session
           </button>
         </form>
       </div>
 
       {sessions.length === 0 ? (
-        <p className="text-sm text-zinc-600">No film sessions yet — add one above to get started.</p>
+        <EmptyState icon={Clapperboard} title="No film sessions yet" description="Add one above to get started." />
       ) : (
         <div className="space-y-6">
           {sessions.map((session) => {
             const embedUrl = toEmbedUrl(session.video_url);
             const sessionClips = clipsBySession.get(session.id) ?? [];
             return (
-              <div key={session.id} className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+              <div key={session.id} className="card">
                 <div className="flex items-start justify-between">
                   <div>
                     <h3 className="font-semibold text-white">{session.title}</h3>
@@ -124,14 +127,14 @@ export default async function FilmStudyPage({
                     </p>
                   </div>
                   <form action={deleteFilmSession.bind(null, session.id)}>
-                    <button type="submit" className="text-xs text-zinc-600 hover:text-red-400">
-                      Delete session
+                    <button type="submit" className="flex items-center gap-1 text-xs text-zinc-600 hover:text-red-400">
+                      <Trash2 className="h-3.5 w-3.5" /> Delete
                     </button>
                   </form>
                 </div>
 
                 <div className="mt-3 grid gap-4 lg:grid-cols-2">
-                  <div className="aspect-video w-full overflow-hidden rounded-md border border-zinc-900 bg-black">
+                  <div className="aspect-video w-full overflow-hidden rounded-md border border-white/5 bg-black/40">
                     {embedUrl ? (
                       <iframe
                         src={embedUrl}
@@ -158,7 +161,7 @@ export default async function FilmStudyPage({
                         sessionClips.map((clip) => (
                           <div
                             key={clip.id}
-                            className="flex items-start justify-between rounded-md border border-zinc-900 bg-black px-3 py-2"
+                            className="flex items-start justify-between rounded-xl border border-white/5 bg-black/30 px-3 py-2"
                           >
                             <div>
                               {embedUrl ? (
@@ -204,7 +207,7 @@ export default async function FilmStudyPage({
                             type="number"
                             name="minutes"
                             min="0"
-                            className="w-16 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                            className="input-field w-16"
                           />
                         </div>
                         <div className="flex flex-col">
@@ -214,7 +217,7 @@ export default async function FilmStudyPage({
                             name="seconds"
                             min="0"
                             max="59"
-                            className="w-16 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                            className="input-field w-16"
                           />
                         </div>
                         <div className="flex flex-1 min-w-[140px] flex-col">
@@ -223,7 +226,7 @@ export default async function FilmStudyPage({
                             type="text"
                             name="note"
                             required
-                            className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                            className="input-field"
                           />
                         </div>
                         <div className="flex flex-col">
@@ -232,13 +235,10 @@ export default async function FilmStudyPage({
                             type="text"
                             name="tag"
                             placeholder="optional"
-                            className="w-28 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                            className="input-field w-28"
                           />
                         </div>
-                        <button
-                          type="submit"
-                          className="rounded-md border border-zinc-700 px-3 py-1.5 text-sm text-white hover:bg-zinc-900"
-                        >
+                        <button type="submit" className="btn-secondary !px-3 !py-1.5">
                           Add
                         </button>
                       </form>

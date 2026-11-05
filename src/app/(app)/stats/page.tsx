@@ -1,3 +1,5 @@
+import { BarChart3, Flame, Dumbbell, Footprints, Target, Apple, Clapperboard, Award } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { computeVolumeScore, tierForScore, OVERALL_TIERS } from "@/lib/rank";
 import { getConfirmedSetsByExercise } from "@/lib/weightRoomStats";
@@ -63,45 +65,47 @@ export default async function StatsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-white">Stats</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
+          <BarChart3 className="h-6 w-6 text-emerald-400" /> Stats
+        </h1>
         <p className="mt-1 text-sm text-zinc-400">Every number the app tracks about you, rolled up in one place.</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Days active" value={daysActive} />
-        <StatCard label="Current streak" value={`${currentStreak(allActivityDates)} days`} />
-        <StatCard label="Longest streak" value={`${longestStreak(allActivityDates)} days`} />
+        <StatCard label="Current streak" value={`${currentStreak(allActivityDates)} days`} icon={Flame} iconColor="#fb923c" />
+        <StatCard label="Longest streak" value={`${longestStreak(allActivityDates)} days`} icon={Flame} iconColor="#f59e0b" />
         <StatCard label="Goals hit" value={completedGoals} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <PillarCard title="Weight Room">
+        <PillarCard title="Weight Room" icon={Dumbbell} color="#10b981">
           <Stat label="Overall rank">
             <span style={{ color: overallTier.color }}>{overallTier.name}</span>
           </Stat>
           <Stat label="Sessions logged" value={(sessions ?? []).length} />
         </PillarCard>
 
-        <PillarCard title="Running">
+        <PillarCard title="Running" icon={Footprints} color="#38bdf8">
           <Stat label="Runs logged" value={(runs ?? []).length} />
           <Stat label="Total distance" value={`${Math.round(totalDistance)} ${unit}`} />
         </PillarCard>
 
-        <PillarCard title="Training">
+        <PillarCard title="Training" icon={Target} color="#f59e0b">
           <Stat label="Sessions logged" value={(skillLogs ?? []).length} />
           <Stat label="Distinct skills" value={distinctSkills} />
         </PillarCard>
 
-        <PillarCard title="Nutrition">
+        <PillarCard title="Nutrition" icon={Apple} color="#f472b6">
           <Stat label="Days logged" value={new Set(mealDates).size} />
         </PillarCard>
 
-        <PillarCard title="Film Study">
+        <PillarCard title="Film Study" icon={Clapperboard} color="#a78bfa">
           <Stat label="Sessions" value={(filmSessions ?? []).length} />
           <Stat label="Clips tagged" value={(filmClips ?? []).length} />
         </PillarCard>
 
-        <PillarCard title="Badges">
+        <PillarCard title="Badges" icon={Award} color="#facc15">
           <Stat label="Earned" value={`${earnedBadgeIds.size} / ${BADGES.length}`} />
         </PillarCard>
       </div>
@@ -109,20 +113,52 @@ export default async function StatsPage() {
   );
 }
 
-function StatCard({ label, value }: { label: string; value: string | number }) {
+function StatCard({
+  label,
+  value,
+  icon: Icon,
+  iconColor = "#10b981",
+}: {
+  label: string;
+  value: string | number;
+  icon?: LucideIcon;
+  iconColor?: string;
+}) {
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-      <p className="text-xs uppercase text-zinc-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-white">{value}</p>
+    <div className="card flex items-center gap-3">
+      {Icon && (
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${iconColor}1a`, color: iconColor }}>
+          <Icon className="h-[18px] w-[18px]" fill={Icon === Flame ? "currentColor" : "none"} />
+        </span>
+      )}
+      <div>
+        <p className="text-xs uppercase text-zinc-500">{label}</p>
+        <p className="text-xl font-bold text-white">{value}</p>
+      </div>
     </div>
   );
 }
 
-function PillarCard({ title, children }: { title: string; children: React.ReactNode }) {
+function PillarCard({
+  title,
+  icon: Icon,
+  color,
+  children,
+}: {
+  title: string;
+  icon: LucideIcon;
+  color: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-      <h2 className="font-semibold text-white">{title}</h2>
-      <div className="mt-2 space-y-1">{children}</div>
+    <div className="card">
+      <h2 className="section-title">
+        <span className="flex h-7 w-7 items-center justify-center rounded-md" style={{ backgroundColor: `${color}1a`, color }}>
+          <Icon className="h-4 w-4" />
+        </span>
+        {title}
+      </h2>
+      <div className="mt-3 space-y-1.5">{children}</div>
     </div>
   );
 }
