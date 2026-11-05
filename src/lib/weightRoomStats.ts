@@ -47,3 +47,45 @@ export async function getOverallVolumeScore(client: Client): Promise<number> {
   }
   return total;
 }
+
+export interface DatedSet {
+  date: string;
+  weight: number | null;
+  reps: number | null;
+  set_type: SetType;
+}
+
+export async function getAllSetsWithDates(client: Client): Promise<DatedSet[]> {
+  return getExerciseHistory(client);
+}
+
+export async function getExerciseHistory(client: Client, exerciseId?: string): Promise<DatedSet[]> {
+  let query = client.from("session_exercises").select("id, session_id");
+  if (exerciseId) query = query.eq("exercise_id", exerciseId);
+  const { data: sessionExercises } = await query;
+
+  if (!sessionExercises || sessionExercises.length === 0) return [];
+
+  const sessionIds = Array.from(new Set(sessionExercises.map((se) => se.session_id)));
+  const { data: sessions } = await client.from("workout_sessions").select("id, started_at").in("id", sessionIds);
+  const dateBySessionId = new Map((sessions ?? []).map((s) => [s.id, s.started_at.slice(0, 10)]));
+  const dateBySessionExerciseId = new Map(
+    sessionExercises.map((se) => [se.id, dateBySessionId.get(se.session_id) ?? null]),
+  );
+
+  const sessionExerciseIds = sessionExercises.map((se) => se.id);
+  const { data: sets } = await client
+    .from("session_sets")
+    .select("session_exercise_id, weight, reps, set_type")
+    .in("session_exercise_id", sessionExerciseIds)
+    .eq("is_confirmed", true);
+
+  const result: DatedSet[] = [];
+  for (const set of sets ?? []) {
+    const date = dateBySessionExerciseId.get(set.session_exercise_id);
+    if (!date) continue;
+    result.push({ date, weight: set.weight, reps: set.reps, set_type: set.set_type });
+  }
+
+  return result.sort((a, b) => a.date.localeCompare(b.date));
+}

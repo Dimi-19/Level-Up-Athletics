@@ -16,11 +16,15 @@ export function LineChart({
   color = "#10b981",
   unit = "",
   height = 160,
+  targetValue,
+  targetLabel = "Target",
 }: {
   data: LineChartPoint[];
   color?: string;
   unit?: string;
   height?: number;
+  targetValue?: number;
+  targetLabel?: string;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
@@ -34,7 +38,7 @@ export function LineChart({
   const innerWidth = width - padding.left - padding.right;
   const innerHeight = height - padding.top - padding.bottom;
 
-  const values = data.map((d) => d.value);
+  const values = targetValue != null ? [...data.map((d) => d.value), targetValue] : data.map((d) => d.value);
   const rawMin = Math.min(...values);
   const rawMax = Math.max(...values);
   const range = rawMax - rawMin || 1;
@@ -112,6 +116,23 @@ export function LineChart({
       <text x={width - padding.right} y={height - 4} textAnchor="end" className="fill-zinc-600 text-[9px]">
         {formatDate(data[lastIndex].date)}
       </text>
+
+      {targetValue != null && (
+        <>
+          <line
+            x1={padding.left}
+            y1={yFor(targetValue)}
+            x2={width - padding.right}
+            y2={yFor(targetValue)}
+            stroke="#71717a"
+            strokeWidth={1}
+            strokeDasharray="4 3"
+          />
+          <text x={width - padding.right} y={yFor(targetValue) - 4} textAnchor="end" className="fill-zinc-500 text-[9px]">
+            {targetLabel} · {format(targetValue)}
+          </text>
+        </>
+      )}
 
       <path d={pathD} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
 

@@ -47,19 +47,21 @@ export default async function MuscleGroupPage({
 
       <ul className="space-y-1.5">
         {ranked.map(({ exercise, tier, hasLogged }) => (
-          <li key={exercise.id} className="card flex items-center justify-between !p-3">
-            <div>
-              <p className="text-sm text-zinc-200">{exercise.name}</p>
-              <p className="text-xs text-zinc-500">{exercise.equipment}</p>
-            </div>
-            {hasLogged ? (
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: tier.color }} />
-                <span className="text-sm font-medium text-white">{tier.name}</span>
+          <li key={exercise.id}>
+            <Link href={`/weight-room/exercise/${exercise.id}`} className="card-interactive flex items-center justify-between !p-3">
+              <div>
+                <p className="text-sm text-zinc-200">{exercise.name}</p>
+                <p className="text-xs text-zinc-500">{exercise.equipment}</p>
               </div>
-            ) : (
-              <span className="text-xs text-zinc-600">Not logged yet</span>
-            )}
+              {hasLogged ? (
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: tier.color }} />
+                  <span className="text-sm font-medium text-white">{tier.name}</span>
+                </div>
+              ) : (
+                <span className="text-xs text-zinc-600">Not logged yet</span>
+              )}
+            </Link>
           </li>
         ))}
       </ul>

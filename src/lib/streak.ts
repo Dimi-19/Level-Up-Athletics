@@ -1,3 +1,11 @@
+export function isoWeekKey(dateString: string): string {
+  const date = new Date(`${dateString}T00:00:00`);
+  const day = (date.getDay() + 6) % 7; // Monday = 0
+  const monday = new Date(date);
+  monday.setDate(date.getDate() - day);
+  return monday.toISOString().slice(0, 10);
+}
+
 export function longestStreak(dateStrings: string[]): number {
   const uniqueDays = Array.from(new Set(dateStrings.map((d) => d.slice(0, 10)))).sort();
   if (uniqueDays.length === 0) return 0;

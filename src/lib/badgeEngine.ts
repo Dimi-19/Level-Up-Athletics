@@ -1,16 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/types";
-import { longestStreak } from "@/lib/streak";
+import { isoWeekKey, longestStreak } from "@/lib/streak";
 
 type Client = SupabaseClient<Database>;
-
-function isoWeekKey(dateString: string): string {
-  const date = new Date(`${dateString}T00:00:00`);
-  const day = (date.getDay() + 6) % 7; // Monday = 0
-  const monday = new Date(date);
-  monday.setDate(date.getDate() - day);
-  return monday.toISOString().slice(0, 10);
-}
 
 export async function evaluateBadges(supabase: Client, userId: string): Promise<Set<string>> {
   const earned = new Set<string>();

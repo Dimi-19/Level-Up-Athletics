@@ -73,3 +73,8 @@ export function computeVolumeScore(
     .filter((s) => s.set_type !== "warmup")
     .reduce((sum, s) => sum + (s.weight ?? 0) * (s.reps ?? 0), 0);
 }
+
+// Epley formula: e1RM = load x (1 + reps / 30).
+export function estimatedOneRepMax(weight: number, reps: number): number {
+  return weight * (1 + reps / 30);
+}

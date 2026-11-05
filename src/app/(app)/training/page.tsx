@@ -1,9 +1,11 @@
 import { Target, TrendingUp, History, PlusCircle } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { tierForLogCount } from "@/lib/trainingRank";
+import { isoWeekKey } from "@/lib/streak";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { addSkill, deleteSkill, deleteSkillLog } from "./actions";
 import { SkillLogger } from "./SkillLogger";
+import { LineChart, type LineChartPoint } from "../weight-room/LineChart";
 
 function formatValue(category: string, value: number | null, unitLabel: string): string {
   if (value == null) return "—";
@@ -20,8 +22,9 @@ export default async function TrainingPage({
   const { supabase, user, profile } = await requireUser();
   const params = await searchParams;
 
-  const [{ data: skillsData }, { data: logsData }] = await Promise.all([
+  const [{ data: skillsData }, { data: allLogDates }, { data: logsData }] = await Promise.all([
     supabase.from("skills").select("*").order("sport", { ascending: true }).order("name", { ascending: true }),
+    supabase.from("skill_logs").select("skill_id, logged_date").eq("user_id", user.id),
     supabase
       .from("skill_logs")
       .select("*")
@@ -36,9 +39,19 @@ export default async function TrainingPage({
   const logs = (logsData ?? []).map((log) => ({ ...log, skill: skillById.get(log.skill_id) ?? null }));
 
   const logCountBySkill = new Map<string, number>();
-  for (const log of logsData ?? []) {
+  for (const log of allLogDates ?? []) {
     logCountBySkill.set(log.skill_id, (logCountBySkill.get(log.skill_id) ?? 0) + 1);
   }
+
+  const countByWeek = new Map<string, number>();
+  for (const log of allLogDates ?? []) {
+    const week = isoWeekKey(log.logged_date);
+    countByWeek.set(week, (countByWeek.get(week) ?? 0) + 1);
+  }
+  const weeklyActivitySeries: LineChartPoint[] = Array.from(countByWeek.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-12)
+    .map(([week, value]) => ({ date: week, value }));
 
   const skillRanks = Array.from(logCountBySkill.entries())
     .map(([skillId, count]) => {
@@ -65,6 +78,14 @@ export default async function TrainingPage({
       )}
 
       <SkillLogger skills={skills} defaultSport={profile?.sport ?? null} />
+
+      <div className="card">
+        <h2 className="section-title">
+          <TrendingUp className="h-4 w-4 text-zinc-500" /> Weekly training activity
+        </h2>
+        <p className="mb-2 text-xs text-zinc-500">Sessions logged per week, last 12 weeks — accountability over time.</p>
+        <LineChart data={weeklyActivitySeries} unit="" color="#10b981" />
+      </div>
 
       <div className="card">
         <h2 className="section-title">

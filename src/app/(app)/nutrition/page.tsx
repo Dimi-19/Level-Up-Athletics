@@ -3,6 +3,7 @@ import { Apple, ChevronLeft, ChevronRight, UtensilsCrossed } from "lucide-react"
 import { requireUser } from "@/lib/auth";
 import type { MealType } from "@/lib/supabase/types";
 import { ProgressRing } from "@/components/ui/ProgressRing";
+import { LineChart, type LineChartPoint } from "../weight-room/LineChart";
 import { addFood, deleteFood, deleteMealLog, logQuickAdd, logSavedFood } from "./actions";
 
 const MACRO_COLORS: Record<string, string> = {
@@ -48,7 +49,9 @@ export default async function NutritionPage({
   const params = await searchParams;
   const date = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : new Date().toISOString().slice(0, 10);
 
-  const [{ data: logs }, { data: foods }] = await Promise.all([
+  const thirtyDaysAgo = shiftDate(new Date().toISOString().slice(0, 10), -29);
+
+  const [{ data: logs }, { data: foods }, { data: recentLogs }] = await Promise.all([
     supabase
       .from("meal_logs")
       .select("*")
@@ -56,6 +59,11 @@ export default async function NutritionPage({
       .eq("logged_date", date)
       .order("created_at", { ascending: true }),
     supabase.from("foods").select("*").eq("user_id", user.id).order("name", { ascending: true }),
+    supabase
+      .from("meal_logs")
+      .select("logged_date, calories")
+      .eq("user_id", user.id)
+      .gte("logged_date", thirtyDaysAgo),
   ]);
 
   const mealLogs = logs ?? [];
@@ -77,6 +85,14 @@ export default async function NutritionPage({
     carbs: profile?.nutrition_carbs_g ?? null,
     fat: profile?.nutrition_fat_g ?? null,
   };
+
+  const caloriesByDay = new Map<string, number>();
+  for (const log of recentLogs ?? []) {
+    caloriesByDay.set(log.logged_date, (caloriesByDay.get(log.logged_date) ?? 0) + log.calories);
+  }
+  const caloriesSeries: LineChartPoint[] = Array.from(caloriesByDay.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([day, value]) => ({ date: day, value }));
 
   return (
     <div className="space-y-8">
@@ -124,6 +140,14 @@ export default async function NutritionPage({
           to see progress bars.
         </p>
       )}
+
+      <div className="card">
+        <h2 className="section-title">
+          <Apple className="h-4 w-4 text-zinc-500" /> Calories trend
+        </h2>
+        <p className="mb-2 text-xs text-zinc-500">Daily total, last 30 days — accountability over time.</p>
+        <LineChart data={caloriesSeries} unit="" color="#10b981" targetValue={targets.calories ?? undefined} />
+      </div>
 
       <div className="space-y-6">
         {MEAL_TYPES.map((meal) => {
