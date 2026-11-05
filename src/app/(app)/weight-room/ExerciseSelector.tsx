@@ -54,7 +54,7 @@ export function ExerciseSelector({
   }
 
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+    <div className="card">
       <div className="flex flex-wrap gap-2">
         <input
           type="text"
@@ -89,7 +89,7 @@ export function ExerciseSelector({
         </select>
       </div>
 
-      <div className="mt-3 max-h-72 overflow-y-auto rounded-md border border-zinc-800">
+      <div className="mt-3 max-h-72 overflow-y-auto rounded-xl border border-white/10">
         {filtered.map((exercise) => (
           <label
             key={exercise.id}

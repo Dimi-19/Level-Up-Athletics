@@ -23,7 +23,7 @@ export function RoleSelect({
       onChange={(e) =>
         startTransition(() => onChangeRole(memberId, e.target.value as TeamRole))
       }
-      className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm text-white disabled:opacity-50"
+      className="input-field !py-1 text-sm disabled:opacity-50"
     >
       {ROLES.map((role) => (
         <option key={role} value={role}>

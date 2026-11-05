@@ -123,7 +123,7 @@ export default async function SessionPage({
   return (
     <div className="space-y-4">
       {sp.error && (
-        <p className="rounded-md border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">
+        <p className="rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">
           {sp.error}
         </p>
       )}

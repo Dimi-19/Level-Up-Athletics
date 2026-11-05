@@ -36,7 +36,7 @@ export default async function TemplateDetailPage({
   return (
     <div className="space-y-6">
       {sp.error && (
-        <p className="rounded-md border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">
+        <p className="rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">
           {sp.error}
         </p>
       )}
@@ -81,7 +81,7 @@ export default async function TemplateDetailPage({
             return (
               <li
                 key={te.id}
-                className="flex items-center justify-between rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm"
+                className="flex items-center justify-between rounded-xl border border-white/5 bg-black/30 px-3 py-2 text-sm"
               >
                 <span className="text-zinc-200">
                   {exercise?.name ?? "Unknown exercise"}

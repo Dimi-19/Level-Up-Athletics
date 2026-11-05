@@ -43,18 +43,18 @@ export function TemplateBuilder({ exercises }: { exercises: Exercise[] }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Upper body strength"
-          className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-white outline-none focus:border-emerald-500"
+          className="mt-1 w-full input-field"
         />
       </div>
 
       {staged.length > 0 && (
-        <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+        <div className="card">
           <h2 className="text-sm font-medium text-zinc-300">Exercises in this template</h2>
           <ul className="mt-2 space-y-1">
             {staged.map((item, index) => (
               <li
                 key={`${item.exerciseId}-${index}`}
-                className="flex items-center justify-between rounded-md border border-zinc-800 px-3 py-1.5 text-sm"
+                className="flex items-center justify-between rounded-xl border border-white/5 bg-black/30 px-3 py-1.5 text-sm"
               >
                 <span className="text-zinc-200">
                   {item.name}

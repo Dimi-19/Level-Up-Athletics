@@ -135,35 +135,26 @@ export function ActiveSession({
 
   return (
     <div className="space-y-6 pb-24">
-      <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between border-b border-zinc-800 bg-black/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8">
+      <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between border-b border-white/5 bg-black/90 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8">
         <div>
           <p className="text-xs text-zinc-500">Session time</p>
           <p className="font-mono text-lg font-semibold text-white">{formatDuration(elapsedMs)}</p>
         </div>
         {restRemainingMs > 0 && (
-          <div className="rounded-md border border-emerald-700 bg-emerald-950 px-3 py-1.5 text-sm text-emerald-300">
+          <div className="animate-pulse-glow pill border-emerald-500/30 bg-emerald-500/10 text-emerald-300">
             Rest: {formatDuration(restRemainingMs)}
           </div>
         )}
-        <button
-          type="button"
-          onClick={handleEndSession}
-          disabled={isPending}
-          className="rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-black hover:bg-emerald-400 disabled:opacity-50"
-        >
+        <button type="button" onClick={handleEndSession} disabled={isPending} className="btn-primary">
           End session
         </button>
       </div>
 
       {initialExercises.map((exercise) => (
-        <div key={exercise.sessionExerciseId} className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+        <div key={exercise.sessionExerciseId} className="card">
           <h2 className="font-semibold text-white">
             {exercise.name}
-            {exercise.supersetGroup && (
-              <span className="ml-2 rounded bg-emerald-500/10 px-1.5 py-0.5 text-xs font-normal text-emerald-400">
-                superset
-              </span>
-            )}
+            {exercise.supersetGroup && <span className="pill ml-2 border-emerald-500/20 bg-emerald-500/10 text-emerald-400">superset</span>}
           </h2>
 
           <div className="mt-3 overflow-x-auto">
@@ -204,7 +195,7 @@ export function ActiveSession({
                               type="number"
                               value={getDraft(set).weight}
                               onChange={(e) => updateDraft(set, "weight", e.target.value)}
-                              className="w-16 rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-white"
+                              className="input-field w-16 !py-1"
                             />
                           </td>
                           <td className="py-1 pr-2">
@@ -212,7 +203,7 @@ export function ActiveSession({
                               type="number"
                               value={getDraft(set).reps}
                               onChange={(e) => updateDraft(set, "reps", e.target.value)}
-                              className="w-14 rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-white"
+                              className="input-field w-14 !py-1"
                             />
                           </td>
                         </>
@@ -248,19 +239,14 @@ export function ActiveSession({
             </table>
           </div>
 
-          <button
-            type="button"
-            onClick={() => handleAddSet(exercise)}
-            disabled={isPending}
-            className="mt-3 rounded-md border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 hover:border-zinc-500 hover:text-white"
-          >
+          <button type="button" onClick={() => handleAddSet(exercise)} disabled={isPending} className="btn-secondary mt-3 !px-3 !py-1.5">
             Add set
           </button>
         </div>
       ))}
 
       <div>
-        <h2 className="font-semibold text-white">Add exercise</h2>
+        <h2 className="section-title">Add exercise</h2>
         <div className="mt-2">
           <AddExercisesToSession sessionId={sessionId} exercises={allExercises} />
         </div>

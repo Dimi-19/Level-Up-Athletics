@@ -31,7 +31,7 @@ export function AiTemplateBuilder({ initialEquipment }: { initialEquipment: stri
             <label
               key={opt.value}
               className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 ${
-                split === opt.value ? "border-emerald-500 bg-emerald-500/10" : "border-zinc-700 hover:border-zinc-500"
+                split === opt.value ? "border-emerald-500/50 bg-emerald-500/10" : "border-white/10 hover:border-white/20"
               }`}
             >
               <input
@@ -81,7 +81,7 @@ export function AiTemplateBuilder({ initialEquipment }: { initialEquipment: stri
         type="button"
         onClick={submit}
         disabled={isPending}
-        className="rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-black hover:bg-emerald-400 disabled:opacity-50"
+        className="btn-primary"
       >
         {isPending ? "Building..." : "Build my template"}
       </button>
