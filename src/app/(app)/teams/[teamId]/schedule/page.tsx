@@ -67,11 +67,11 @@ export default async function SchedulePage({
   return (
     <div className="space-y-8">
       {sp.error && (
-        <p className="rounded-md border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">
+        <p className="rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">
           {sp.error}
         </p>
       )}
-      <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-5">
+      <div className="card !p-5">
         <h2 className="font-semibold text-white">Schedule an event</h2>
         <form action={boundCreateEvent} className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -79,7 +79,7 @@ export default async function SchedulePage({
             <input
               name="title"
               required
-              className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-white outline-none focus:border-emerald-500"
+              className="input-field mt-1 w-full"
             />
           </div>
           <div>
@@ -87,7 +87,7 @@ export default async function SchedulePage({
             <select
               name="type"
               defaultValue="practice"
-              className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-white"
+              className="input-field mt-1 w-full"
             >
               <option value="practice">Practice</option>
               <option value="game">Game</option>
@@ -101,28 +101,25 @@ export default async function SchedulePage({
               type="datetime-local"
               name="startsAt"
               required
-              className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-white outline-none focus:border-emerald-500"
+              className="input-field mt-1 w-full"
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-zinc-300">Location</label>
             <input
               name="location"
-              className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-white outline-none focus:border-emerald-500"
+              className="input-field mt-1 w-full"
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-zinc-300">Notes</label>
             <input
               name="notes"
-              className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-white outline-none focus:border-emerald-500"
+              className="input-field mt-1 w-full"
             />
           </div>
           <div className="sm:col-span-2">
-            <button
-              type="submit"
-              className="rounded-md bg-emerald-500 px-4 py-2 font-semibold text-black hover:bg-emerald-400"
-            >
+            <button type="submit" className="btn-primary">
               Add event
             </button>
           </div>
@@ -146,7 +143,7 @@ export default async function SchedulePage({
             const canDelete = isLeader || event.created_by === user.id;
 
             return (
-              <li key={event.id} className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+              <li key={event.id} className="card">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
@@ -168,10 +165,7 @@ export default async function SchedulePage({
                         await deleteEvent(teamId, event.id);
                       }}
                     >
-                      <button
-                        type="submit"
-                        className="rounded-md border border-zinc-700 px-2 py-1 text-xs text-zinc-400 hover:border-red-700 hover:text-red-400"
-                      >
+                      <button type="submit" className="btn-ghost !px-2 !py-1 text-xs hover:text-red-400">
                         Delete
                       </button>
                     </form>
@@ -189,10 +183,10 @@ export default async function SchedulePage({
                     >
                       <button
                         type="submit"
-                        className={`rounded-md border px-3 py-1 text-sm transition ${
+                        className={`rounded-lg border px-3 py-1 text-sm transition ${
                           myRsvp?.status === option.status
-                            ? "border-emerald-500 bg-emerald-500/10 text-emerald-400"
-                            : "border-zinc-700 text-zinc-300 hover:border-zinc-500"
+                            ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                            : "border-white/10 text-zinc-300 hover:border-white/20"
                         }`}
                       >
                         {option.label}
@@ -216,7 +210,7 @@ export default async function SchedulePage({
             {past.map((event) => (
               <li
                 key={event.id}
-                className="rounded-md border border-zinc-800 px-4 py-2 text-sm text-zinc-400"
+                className="rounded-xl border border-white/5 bg-black/20 px-4 py-2 text-sm text-zinc-400"
               >
                 {event.title} — {formatEventTime(event.starts_at)}
               </li>
