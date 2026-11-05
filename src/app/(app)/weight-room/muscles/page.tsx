@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { Dumbbell, ChevronRight } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { computeVolumeScore, tierForScore, nextTier, MUSCLE_GROUP_TIERS, OVERALL_TIERS } from "@/lib/rank";
 import { MUSCLE_GROUPS, slugForMuscleGroup } from "@/lib/muscleGroups";
 import { getConfirmedSetsByExercise } from "@/lib/weightRoomStats";
+import { ProgressRing } from "@/components/ui/ProgressRing";
 import type { MuscleGroup } from "@/lib/supabase/types";
 
 export default async function MusclesPage() {
@@ -28,21 +30,25 @@ export default async function MusclesPage() {
 
   const overallTier = tierForScore(overallScore, OVERALL_TIERS);
   const overallNext = nextTier(overallTier, OVERALL_TIERS);
+  const ringValue = overallNext ? overallScore - overallTier.threshold : overallScore;
+  const ringTarget = overallNext ? overallNext.threshold - overallTier.threshold : Math.max(overallScore, 1);
 
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border border-zinc-800 bg-zinc-950 p-5">
-        <p className="text-sm text-zinc-400">Overall rank</p>
-        <div className="mt-2 flex items-center gap-3">
-          <span className="h-4 w-4 rounded-full" style={{ backgroundColor: overallTier.color }} />
-          <span className="text-2xl font-bold text-white">{overallTier.name}</span>
+      <section className="card-accent flex items-center gap-5">
+        <ProgressRing value={ringValue} max={ringTarget} size={88} strokeWidth={7} color={overallTier.color}>
+          <Dumbbell className="h-7 w-7" style={{ color: overallTier.color }} />
+        </ProgressRing>
+        <div>
+          <p className="text-sm text-zinc-400">Overall rank</p>
+          <p className="text-2xl font-bold text-white">{overallTier.name}</p>
+          {overallNext && (
+            <p className="mt-1 text-xs text-zinc-500">
+              {Math.round(overallScore).toLocaleString()} / {overallNext.threshold.toLocaleString()} to{" "}
+              {overallNext.name}
+            </p>
+          )}
         </div>
-        {overallNext && (
-          <p className="mt-1 text-xs text-zinc-500">
-            {Math.round(overallScore).toLocaleString()} / {overallNext.threshold.toLocaleString()} to{" "}
-            {overallNext.name}
-          </p>
-        )}
       </section>
 
       <section>
@@ -55,13 +61,16 @@ export default async function MusclesPage() {
               <Link
                 key={group}
                 href={`/weight-room/muscle/${slugForMuscleGroup(group)}`}
-                className="rounded-lg border border-zinc-800 bg-zinc-950 p-4 hover:border-zinc-600"
+                className="card-interactive flex items-center justify-between"
               >
-                <p className="text-sm text-zinc-400">{group}</p>
-                <div className="mt-1 flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: tier.color }} />
-                  <span className="font-semibold text-white">{tier.name}</span>
+                <div>
+                  <p className="text-sm text-zinc-400">{group}</p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: tier.color }} />
+                    <span className="font-semibold text-white">{tier.name}</span>
+                  </div>
                 </div>
+                <ChevronRight className="h-4 w-4 text-zinc-600" />
               </Link>
             );
           })}

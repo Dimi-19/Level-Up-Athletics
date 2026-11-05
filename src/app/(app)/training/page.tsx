@@ -1,5 +1,7 @@
+import { Target, TrendingUp, History, PlusCircle } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { tierForLogCount } from "@/lib/trainingRank";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { addSkill, deleteSkill, deleteSkillLog } from "./actions";
 import { SkillLogger } from "./SkillLogger";
 
@@ -52,27 +54,33 @@ export default async function TrainingPage({
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-white">Training</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
+          <Target className="h-6 w-6 text-amber-400" /> Training
+        </h1>
         <p className="mt-1 text-sm text-zinc-400">Pick your sport, pick a skill, log a session.</p>
       </div>
 
       {params.error && (
-        <p className="rounded-md border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">{params.error}</p>
+        <p className="rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">{params.error}</p>
       )}
 
       <SkillLogger skills={skills} defaultSport={profile?.sport ?? null} />
 
-      <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-        <h2 className="font-semibold text-white">Skill ranks</h2>
+      <div className="card">
+        <h2 className="section-title">
+          <TrendingUp className="h-4 w-4 text-zinc-500" /> Skill ranks
+        </h2>
         <p className="mt-1 text-xs text-zinc-500">
           Based on how many times you&apos;ve logged a drill — consistency over raw performance.
         </p>
         {skillRanks.length === 0 ? (
-          <p className="mt-3 text-sm text-zinc-600">No skills logged yet.</p>
+          <div className="mt-3">
+            <EmptyState icon={TrendingUp} title="No skills logged yet" description="Log your first drill above to start ranking up." />
+          </div>
         ) : (
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {skillRanks.map(({ skill, count, tier }) => (
-              <div key={skill.id} className="rounded-md border border-zinc-900 bg-black p-3">
+              <div key={skill.id} className="rounded-xl border border-white/5 bg-black/30 p-3">
                 <p className="text-sm text-white">{skill.name}</p>
                 <p className="text-xs text-zinc-500">{skill.sport}</p>
                 <p className="mt-1 text-sm font-semibold" style={{ color: tier.color }}>
@@ -85,16 +93,18 @@ export default async function TrainingPage({
         )}
       </div>
 
-      <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-        <h2 className="font-semibold text-white">History</h2>
+      <div className="card">
+        <h2 className="section-title">
+          <History className="h-4 w-4 text-zinc-500" /> History
+        </h2>
         <div className="mt-3 space-y-2">
           {logs.length === 0 ? (
-            <p className="text-sm text-zinc-600">No sessions logged yet.</p>
+            <EmptyState icon={History} title="No sessions logged yet" />
           ) : (
             logs.map((log) => (
               <div
                 key={log.id}
-                className="flex items-center justify-between rounded-md border border-zinc-900 bg-black px-3 py-2"
+                className="flex items-center justify-between rounded-xl border border-white/5 bg-black/30 px-3 py-2"
               >
                 <div>
                   <p className="text-sm text-white">
@@ -123,19 +133,20 @@ export default async function TrainingPage({
         </div>
       </div>
 
-      <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-        <h2 className="font-semibold text-white">Custom skills</h2>
+      <div className="card">
+        <h2 className="section-title">
+          <PlusCircle className="h-4 w-4 text-zinc-500" /> Custom skills
+        </h2>
         <p className="mt-1 text-xs text-zinc-500">Don&apos;t see a drill for your sport? Add your own.</p>
 
         <div className="mt-3 space-y-2">
           {customSkills.map((skill) => (
             <div
               key={skill.id}
-              className="flex items-center justify-between rounded-md border border-zinc-900 bg-black px-3 py-2"
+              className="flex items-center justify-between rounded-xl border border-white/5 bg-black/30 px-3 py-2"
             >
               <p className="text-sm text-white">
-                {skill.sport} — {skill.name}{" "}
-                <span className="text-xs text-zinc-500">({skill.category})</span>
+                {skill.sport} — {skill.name} <span className="text-xs text-zinc-500">({skill.category})</span>
               </p>
               <form action={deleteSkill.bind(null, skill.id)}>
                 <button type="submit" className="text-xs text-zinc-600 hover:text-red-400">
@@ -156,24 +167,16 @@ export default async function TrainingPage({
                 name="sport"
                 required
                 defaultValue={profile?.sport ?? ""}
-                className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                className="input-field mt-1"
               />
             </div>
             <div className="flex flex-col">
               <label className="text-xs text-zinc-500">Skill name</label>
-              <input
-                type="text"
-                name="name"
-                required
-                className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
-              />
+              <input type="text" name="name" required className="input-field mt-1" />
             </div>
             <div className="flex flex-col">
               <label className="text-xs text-zinc-500">Type</label>
-              <select
-                name="category"
-                className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
-              >
+              <select name="category" className="input-field mt-1">
                 <option value="reps">Countable (reps)</option>
                 <option value="timed">Timed (seconds)</option>
                 <option value="rating">Self-rating (1-10)</option>
@@ -183,17 +186,9 @@ export default async function TrainingPage({
             </div>
             <div className="flex flex-col">
               <label className="text-xs text-zinc-500">Unit label</label>
-              <input
-                type="text"
-                name="unitLabel"
-                placeholder="e.g. makes"
-                className="w-28 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
-              />
+              <input type="text" name="unitLabel" placeholder="e.g. makes" className="input-field mt-1 w-28" />
             </div>
-            <button
-              type="submit"
-              className="rounded-md bg-emerald-600 px-4 py-1.5 text-sm font-medium text-black hover:bg-emerald-500"
-            >
+            <button type="submit" className="btn-primary">
               Save skill
             </button>
           </form>

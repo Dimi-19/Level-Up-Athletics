@@ -36,3 +36,14 @@ export async function getConfirmedSetsByExercise(
 
   return result;
 }
+
+export async function getOverallVolumeScore(client: Client): Promise<number> {
+  const setsByExercise = await getConfirmedSetsByExercise(client);
+  let total = 0;
+  for (const sets of setsByExercise.values()) {
+    total += sets
+      .filter((s) => s.set_type !== "warmup")
+      .reduce((sum, s) => sum + (s.weight ?? 0) * (s.reps ?? 0), 0);
+  }
+  return total;
+}

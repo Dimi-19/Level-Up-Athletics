@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { Scale } from "lucide-react";
 import type { Database, WeightUnit } from "@/lib/supabase/types";
 import { kgToLb } from "@/lib/units";
 import { LineChart } from "./LineChart";
@@ -37,11 +38,13 @@ export async function BodyTracking({
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="font-semibold text-white">Body tracking</h2>
+        <h2 className="section-title">
+          <Scale className="h-4 w-4 text-zinc-500" /> Body tracking
+        </h2>
         <p className="mt-1 text-xs text-zinc-500">One entry per day — logging again today updates it.</p>
       </div>
 
-      <form action={logBodyMetric} className="flex flex-wrap items-end gap-3 rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+      <form action={logBodyMetric} className="card flex flex-wrap items-end gap-3">
         <div>
           <label className="block text-sm font-medium text-zinc-300">Date</label>
           <input
@@ -49,43 +52,30 @@ export async function BodyTracking({
             name="recordedAt"
             defaultValue={todayKey}
             max={todayKey}
-            className="mt-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-white outline-none focus:border-emerald-500"
+            className="input-field mt-1.5"
           />
         </div>
         <div>
           <label className="block text-sm font-medium text-zinc-300">Weight ({unitsWeight})</label>
-          <input
-            type="number"
-            step="0.1"
-            name="weight"
-            className="mt-1 w-24 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-white outline-none focus:border-emerald-500"
-          />
+          <input type="number" step="0.1" name="weight" className="input-field mt-1.5 w-24" />
         </div>
         <div>
           <label className="block text-sm font-medium text-zinc-300">Body fat (%)</label>
-          <input
-            type="number"
-            step="0.1"
-            name="bodyFatPct"
-            className="mt-1 w-24 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-white outline-none focus:border-emerald-500"
-          />
+          <input type="number" step="0.1" name="bodyFatPct" className="input-field mt-1.5 w-24" />
         </div>
-        <button
-          type="submit"
-          className="rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-black hover:bg-emerald-400"
-        >
+        <button type="submit" className="btn-primary">
           Log
         </button>
       </form>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+        <div className="card">
           <p className="text-sm text-zinc-400">Weight ({unitsWeight})</p>
           <div className="mt-2">
             <LineChart data={weightPoints} unit={unitsWeight} color="#10b981" />
           </div>
         </div>
-        <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+        <div className="card">
           <p className="text-sm text-zinc-400">Body fat (%)</p>
           <div className="mt-2">
             <LineChart data={bodyFatPoints} unit="%" color="#60a5fa" />
@@ -94,7 +84,7 @@ export async function BodyTracking({
       </div>
 
       {rows.length > 0 && (
-        <details className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+        <details className="card">
           <summary className="cursor-pointer text-sm text-zinc-400">View as table ({rows.length} entries)</summary>
           <table className="mt-3 w-full text-left text-sm">
             <thead>

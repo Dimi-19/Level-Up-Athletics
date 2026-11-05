@@ -1,7 +1,16 @@
 import Link from "next/link";
+import { Apple, ChevronLeft, ChevronRight, UtensilsCrossed } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import type { MealType } from "@/lib/supabase/types";
+import { ProgressRing } from "@/components/ui/ProgressRing";
 import { addFood, deleteFood, deleteMealLog, logQuickAdd, logSavedFood } from "./actions";
+
+const MACRO_COLORS: Record<string, string> = {
+  Calories: "#10b981",
+  Protein: "#38bdf8",
+  Carbs: "#f59e0b",
+  Fat: "#f472b6",
+};
 
 const MEAL_TYPES: { value: MealType; label: string }[] = [
   { value: "breakfast", label: "Breakfast" },
@@ -73,28 +82,30 @@ export default async function NutritionPage({
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Nutrition</h1>
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
+            <Apple className="h-6 w-6 text-pink-400" /> Nutrition
+          </h1>
           <p className="mt-1 text-sm text-zinc-400">Log meals against your daily targets.</p>
         </div>
         <div className="flex items-center gap-2">
           <Link
             href={`/nutrition?date=${shiftDate(date, -1)}`}
-            className="rounded-md border border-zinc-800 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900"
+            className="rounded-lg border border-white/10 p-1.5 text-zinc-300 transition hover:border-white/20 hover:text-white"
           >
-            ←
+            <ChevronLeft className="h-4 w-4" />
           </Link>
           <span className="min-w-[120px] text-center text-sm font-medium text-white">{formatDateLabel(date)}</span>
           <Link
             href={`/nutrition?date=${shiftDate(date, 1)}`}
-            className="rounded-md border border-zinc-800 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900"
+            className="rounded-lg border border-white/10 p-1.5 text-zinc-300 transition hover:border-white/20 hover:text-white"
           >
-            →
+            <ChevronRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
 
       {params.error && (
-        <p className="rounded-md border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">{params.error}</p>
+        <p className="rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">{params.error}</p>
       )}
 
       <div className="grid gap-3 sm:grid-cols-4">
@@ -119,9 +130,11 @@ export default async function NutritionPage({
           const entries = mealLogs.filter((log) => log.meal_type === meal.value);
           const mealTotal = entries.reduce((sum, e) => sum + e.calories, 0);
           return (
-            <div key={meal.value} className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+            <div key={meal.value} className="card">
               <div className="flex items-center justify-between">
-                <h2 className="font-semibold text-white">{meal.label}</h2>
+                <h2 className="section-title">
+                  <UtensilsCrossed className="h-4 w-4 text-zinc-500" /> {meal.label}
+                </h2>
                 <span className="text-sm text-zinc-500">{mealTotal} cal</span>
               </div>
 
@@ -132,7 +145,7 @@ export default async function NutritionPage({
                   entries.map((log) => (
                     <div
                       key={log.id}
-                      className="flex items-center justify-between rounded-md border border-zinc-900 bg-black px-3 py-2"
+                      className="flex items-center justify-between rounded-xl border border-white/5 bg-black/30 px-3 py-2"
                     >
                       <div>
                         <p className="text-sm text-white">{log.name}</p>
@@ -163,7 +176,7 @@ export default async function NutritionPage({
                         <select
                           name="foodId"
                           required
-                          className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                          className="input-field"
                         >
                           {myFoods.map((food) => (
                             <option key={food.id} value={food.id}>
@@ -180,13 +193,10 @@ export default async function NutritionPage({
                           step="0.25"
                           min="0.25"
                           defaultValue={1}
-                          className="w-20 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                          className="input-field w-20"
                         />
                       </div>
-                      <button
-                        type="submit"
-                        className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-black hover:bg-emerald-500"
-                      >
+                      <button type="submit" className="btn-primary !px-3 !py-1.5">
                         Add
                       </button>
                     </form>
@@ -202,7 +212,7 @@ export default async function NutritionPage({
                         name="name"
                         required
                         placeholder="e.g. Protein bar"
-                        className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                        className="input-field"
                       />
                     </div>
                     <div className="flex flex-col">
@@ -211,7 +221,7 @@ export default async function NutritionPage({
                         type="number"
                         name="calories"
                         min="0"
-                        className="w-16 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                        className="input-field w-16"
                       />
                     </div>
                     <div className="flex flex-col">
@@ -220,7 +230,7 @@ export default async function NutritionPage({
                         type="number"
                         name="proteinG"
                         min="0"
-                        className="w-14 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                        className="input-field w-14"
                       />
                     </div>
                     <div className="flex flex-col">
@@ -229,7 +239,7 @@ export default async function NutritionPage({
                         type="number"
                         name="carbsG"
                         min="0"
-                        className="w-14 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                        className="input-field w-14"
                       />
                     </div>
                     <div className="flex flex-col">
@@ -238,13 +248,10 @@ export default async function NutritionPage({
                         type="number"
                         name="fatG"
                         min="0"
-                        className="w-14 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                        className="input-field w-14"
                       />
                     </div>
-                    <button
-                      type="submit"
-                      className="rounded-md border border-zinc-700 px-3 py-1.5 text-sm text-white hover:bg-zinc-900"
-                    >
+                    <button type="submit" className="btn-secondary !px-3 !py-1.5">
                       Add
                     </button>
                   </form>
@@ -255,7 +262,7 @@ export default async function NutritionPage({
         })}
       </div>
 
-      <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+      <div className="card">
         <h2 className="font-semibold text-white">My foods</h2>
         <p className="mt-1 text-sm text-zinc-500">
           Build your own library so logging is one tap. Weight trend lives on the{" "}
@@ -272,7 +279,7 @@ export default async function NutritionPage({
             myFoods.map((food) => (
               <div
                 key={food.id}
-                className="flex items-center justify-between rounded-md border border-zinc-900 bg-black px-3 py-2"
+                className="flex items-center justify-between rounded-xl border border-white/5 bg-black/30 px-3 py-2"
               >
                 <div>
                   <p className="text-sm text-white">{food.name}</p>
@@ -299,7 +306,7 @@ export default async function NutritionPage({
                 type="text"
                 name="name"
                 required
-                className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                className="input-field"
               />
             </div>
             <div className="flex flex-col">
@@ -308,7 +315,7 @@ export default async function NutritionPage({
                 type="text"
                 name="servingLabel"
                 placeholder="1 cup"
-                className="w-28 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                className="input-field w-28"
               />
             </div>
             <div className="flex flex-col">
@@ -317,7 +324,7 @@ export default async function NutritionPage({
                 type="number"
                 name="calories"
                 min="0"
-                className="w-16 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                className="input-field w-16"
               />
             </div>
             <div className="flex flex-col">
@@ -326,7 +333,7 @@ export default async function NutritionPage({
                 type="number"
                 name="proteinG"
                 min="0"
-                className="w-14 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                className="input-field w-14"
               />
             </div>
             <div className="flex flex-col">
@@ -335,7 +342,7 @@ export default async function NutritionPage({
                 type="number"
                 name="carbsG"
                 min="0"
-                className="w-14 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                className="input-field w-14"
               />
             </div>
             <div className="flex flex-col">
@@ -344,13 +351,10 @@ export default async function NutritionPage({
                 type="number"
                 name="fatG"
                 min="0"
-                className="w-14 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+                className="input-field w-14"
               />
             </div>
-            <button
-              type="submit"
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-black hover:bg-emerald-500"
-            >
+            <button type="submit" className="btn-primary !px-3 !py-1.5">
               Save food
             </button>
           </form>
@@ -361,20 +365,25 @@ export default async function NutritionPage({
 }
 
 function TotalCard({ label, value, target, unit }: { label: string; value: number; target: number | null; unit: string }) {
-  const pct = target ? Math.min(100, Math.round((value / target) * 100)) : null;
+  const color = MACRO_COLORS[label] ?? "#10b981";
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-      <p className="text-xs uppercase text-zinc-500">{label}</p>
-      <p className="mt-1 text-xl font-bold text-white">
-        {value}
-        {unit}
-        {target ? <span className="text-sm font-normal text-zinc-500"> / {target}{unit}</span> : null}
-      </p>
-      {pct != null && (
-        <div className="mt-2 h-1.5 w-full rounded-full bg-zinc-900">
-          <div className="h-1.5 rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
-        </div>
-      )}
+    <div className="card flex items-center gap-3">
+      <ProgressRing value={value} max={target ?? 1} color={color} size={56} strokeWidth={5}>
+        <span className="text-[11px] font-semibold text-white">{value}</span>
+      </ProgressRing>
+      <div>
+        <p className="text-xs uppercase text-zinc-500">{label}</p>
+        <p className="text-sm font-medium text-white">
+          {target ? (
+            <>
+              {value}
+              {unit} <span className="text-zinc-500">/ {target}{unit}</span>
+            </>
+          ) : (
+            `${value}${unit}`
+          )}
+        </p>
+      </div>
     </div>
   );
 }

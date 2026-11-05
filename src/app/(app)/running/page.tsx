@@ -1,5 +1,7 @@
+import { Footprints, TrendingUp, Trophy, History } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { kmToMi } from "@/lib/units";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { LineChart, type LineChartPoint } from "../weight-room/LineChart";
 import { deleteRun, logRun } from "./actions";
 
@@ -69,16 +71,20 @@ export default async function RunningPage({
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-white">Running</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
+          <Footprints className="h-6 w-6 text-sky-400" /> Running
+        </h1>
         <p className="mt-1 text-sm text-zinc-400">Log runs manually and track pace and distance over time.</p>
       </div>
 
       {params.error && (
-        <p className="rounded-md border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">{params.error}</p>
+        <p className="rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">{params.error}</p>
       )}
 
-      <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-        <h2 className="font-semibold text-white">Log a run</h2>
+      <div className="card">
+        <h2 className="section-title">
+          <Footprints className="h-4 w-4 text-zinc-500" /> Log a run
+        </h2>
         <form action={logRun} className="mt-3 flex flex-wrap items-end gap-3">
           <div className="flex flex-col">
             <label className="text-xs text-zinc-500">Date</label>
@@ -86,7 +92,7 @@ export default async function RunningPage({
               type="date"
               name="runDate"
               defaultValue={new Date().toISOString().slice(0, 10)}
-              className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field"
             />
           </div>
           <div className="flex flex-col">
@@ -97,7 +103,7 @@ export default async function RunningPage({
               step="0.01"
               min="0"
               required
-              className="w-24 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field w-24"
             />
           </div>
           <div className="flex flex-col">
@@ -106,7 +112,7 @@ export default async function RunningPage({
               type="number"
               name="minutes"
               min="0"
-              className="w-20 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field w-20"
             />
           </div>
           <div className="flex flex-col">
@@ -116,7 +122,7 @@ export default async function RunningPage({
               name="seconds"
               min="0"
               max="59"
-              className="w-20 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field w-20"
             />
           </div>
           <div className="flex flex-col">
@@ -126,7 +132,7 @@ export default async function RunningPage({
               name="rpe"
               min="1"
               max="10"
-              className="w-20 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field w-20"
             />
           </div>
           <div className="flex flex-col">
@@ -135,7 +141,7 @@ export default async function RunningPage({
               type="text"
               name="shoe"
               placeholder="optional"
-              className="w-32 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field w-32"
             />
           </div>
           <div className="flex flex-1 min-w-[160px] flex-col">
@@ -144,36 +150,39 @@ export default async function RunningPage({
               type="text"
               name="notes"
               placeholder="optional"
-              className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field"
             />
           </div>
-          <button
-            type="submit"
-            className="rounded-md bg-emerald-600 px-4 py-1.5 text-sm font-medium text-black hover:bg-emerald-500"
-          >
+          <button type="submit" className="btn-primary">
             Log run
           </button>
         </form>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-          <h2 className="font-semibold text-white">Pace trend</h2>
+        <div className="card">
+          <h2 className="section-title">
+            <TrendingUp className="h-4 w-4 text-zinc-500" /> Pace trend
+          </h2>
           <p className="mb-2 text-xs text-zinc-500">min/{unit}, lower is faster</p>
           <LineChart data={paceSeries} unit="" color="#10b981" />
         </div>
-        <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-          <h2 className="font-semibold text-white">Distance trend</h2>
+        <div className="card">
+          <h2 className="section-title">
+            <TrendingUp className="h-4 w-4 text-zinc-500" /> Distance trend
+          </h2>
           <p className="mb-2 text-xs text-zinc-500">{unit} per run</p>
           <LineChart data={distanceSeries} unit={unit} color="#38bdf8" />
         </div>
       </div>
 
-      <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-        <h2 className="font-semibold text-white">Personal records</h2>
+      <div className="card">
+        <h2 className="section-title">
+          <Trophy className="h-4 w-4 text-zinc-500" /> Personal records
+        </h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {personalRecords.map((pr) => (
-            <div key={pr.label} className="rounded-md border border-zinc-900 bg-black p-3">
+            <div key={pr.label} className="rounded-xl border border-white/5 bg-black/30 p-3">
               <p className="text-xs uppercase text-zinc-500">{pr.label}</p>
               {pr.best ? (
                 <>
@@ -190,16 +199,18 @@ export default async function RunningPage({
         </div>
       </div>
 
-      <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-        <h2 className="font-semibold text-white">History</h2>
+      <div className="card">
+        <h2 className="section-title">
+          <History className="h-4 w-4 text-zinc-500" /> History
+        </h2>
         <div className="mt-3 space-y-2">
           {runs.length === 0 ? (
-            <p className="text-sm text-zinc-600">No runs logged yet.</p>
+            <EmptyState icon={Footprints} title="No runs logged yet" description="Log your first run above." />
           ) : (
             runs.map((run) => (
               <div
                 key={run.id}
-                className="flex items-center justify-between rounded-md border border-zinc-900 bg-black px-3 py-2"
+                className="flex items-center justify-between rounded-xl border border-white/5 bg-black/30 px-3 py-2"
               >
                 <div>
                   <p className="text-sm text-white">

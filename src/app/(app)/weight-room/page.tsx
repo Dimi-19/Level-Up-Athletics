@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Play, RotateCcw, FilePlus2, ClipboardList } from "lucide-react";
 import { requireUser } from "@/lib/auth";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { startFreeformSession, repeatLastWorkout } from "./session/actions";
 
 export default async function WeightRoomPage({
@@ -28,41 +30,34 @@ export default async function WeightRoomPage({
   return (
     <div className="space-y-8">
       {params.error && (
-        <p className="rounded-md border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">
+        <p className="rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">
           {params.error}
         </p>
       )}
 
       <div className="flex flex-wrap gap-2">
         <form action={startFreeformSession}>
-          <button
-            type="submit"
-            className="rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-black hover:bg-emerald-400"
-          >
-            Start freeform session
+          <button type="submit" className="btn-primary">
+            <Play className="h-4 w-4" /> Start freeform session
           </button>
         </form>
         {hasCompletedSession && (
           <form action={repeatLastWorkout}>
-            <button
-              type="submit"
-              className="rounded-md border border-zinc-600 px-4 py-2 text-sm font-semibold text-white hover:border-zinc-400"
-            >
-              Repeat last workout
+            <button type="submit" className="btn-secondary">
+              <RotateCcw className="h-4 w-4" /> Repeat last workout
             </button>
           </form>
         )}
-        <Link
-          href="/weight-room/templates/new"
-          className="rounded-md border border-zinc-600 px-4 py-2 text-sm font-semibold text-white hover:border-zinc-400"
-        >
-          New template
+        <Link href="/weight-room/templates/new" className="btn-secondary">
+          <FilePlus2 className="h-4 w-4" /> New template
         </Link>
       </div>
 
       <section>
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-white">Templates</h2>
+          <h2 className="section-title">
+            <ClipboardList className="h-4 w-4 text-zinc-500" /> Templates
+          </h2>
           <Link href="/weight-room/templates" className="text-sm text-emerald-400 hover:text-emerald-300">
             View all
           </Link>
@@ -70,16 +65,21 @@ export default async function WeightRoomPage({
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {(templates ?? []).slice(0, 6).map((template) => (
             <li key={template.id}>
-              <Link
-                href={`/weight-room/templates/${template.id}`}
-                className="block rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-sm text-zinc-200 hover:border-zinc-600"
-              >
+              <Link href={`/weight-room/templates/${template.id}`} className="card-interactive block text-sm text-zinc-200">
                 {template.name}
               </Link>
             </li>
           ))}
-          {(templates ?? []).length === 0 && <p className="text-sm text-zinc-500">No templates yet.</p>}
         </ul>
+        {(templates ?? []).length === 0 && (
+          <div className="mt-3">
+            <EmptyState
+              icon={ClipboardList}
+              title="No templates yet"
+              description="Build one, or just start a freeform session and log as you go."
+            />
+          </div>
+        )}
       </section>
     </div>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { muscleGroupForSlug } from "@/lib/muscleGroups";
 import { computeVolumeScore, tierForScore, EXERCISE_TIERS } from "@/lib/rank";
@@ -37,8 +38,8 @@ export default async function MuscleGroupPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/weight-room/muscles" className="text-sm text-zinc-400 hover:text-white">
-          ← Muscles
+        <Link href="/weight-room/muscles" className="inline-flex items-center gap-1 text-sm text-zinc-400 hover:text-white">
+          <ArrowLeft className="h-3.5 w-3.5" /> Muscles
         </Link>
         <h1 className="mt-2 text-2xl font-bold text-white">{muscleGroup}</h1>
         <p className="mt-1 text-sm text-zinc-400">Your rank for every {muscleGroup} exercise in the library.</p>
@@ -46,10 +47,7 @@ export default async function MuscleGroupPage({
 
       <ul className="space-y-1.5">
         {ranked.map(({ exercise, tier, hasLogged }) => (
-          <li
-            key={exercise.id}
-            className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 p-3"
-          >
+          <li key={exercise.id} className="card flex items-center justify-between !p-3">
             <div>
               <p className="text-sm text-zinc-200">{exercise.name}</p>
               <p className="text-xs text-zinc-500">{exercise.equipment}</p>

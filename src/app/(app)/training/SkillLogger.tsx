@@ -38,7 +38,7 @@ export function SkillLogger({ skills, defaultSport }: { skills: SkillOption[]; d
   }
 
   return (
-    <form action={logSkill} className="space-y-3 rounded-lg border border-zinc-800 bg-zinc-950 p-4">
+    <form action={logSkill} className="card space-y-3">
       <h2 className="font-semibold text-white">Log a skill</h2>
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col">
@@ -46,7 +46,7 @@ export function SkillLogger({ skills, defaultSport }: { skills: SkillOption[]; d
           <select
             value={sport}
             onChange={(e) => handleSportChange(e.target.value)}
-            className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+            className="input-field"
           >
             {sports.map((s) => (
               <option key={s} value={s}>
@@ -61,7 +61,7 @@ export function SkillLogger({ skills, defaultSport }: { skills: SkillOption[]; d
             name="skillId"
             value={skillId}
             onChange={(e) => setSkillId(e.target.value)}
-            className="min-w-[220px] rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+            className="input-field min-w-[220px]"
           >
             {sportSkills.map((s) => (
               <option key={s.id} value={s.id}>
@@ -76,7 +76,7 @@ export function SkillLogger({ skills, defaultSport }: { skills: SkillOption[]; d
             type="date"
             name="loggedDate"
             defaultValue={new Date().toISOString().slice(0, 10)}
-            className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+            className="input-field"
           />
         </div>
 
@@ -87,7 +87,7 @@ export function SkillLogger({ skills, defaultSport }: { skills: SkillOption[]; d
               type="number"
               name="value"
               step="0.1"
-              className="w-28 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field w-28"
             />
           </div>
         )}
@@ -99,7 +99,7 @@ export function SkillLogger({ skills, defaultSport }: { skills: SkillOption[]; d
               type="number"
               name="value"
               step="0.01"
-              className="w-28 rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field w-28"
             />
           </div>
         )}
@@ -109,7 +109,7 @@ export function SkillLogger({ skills, defaultSport }: { skills: SkillOption[]; d
             <label className="text-xs text-zinc-500">Rating (1-10)</label>
             <select
               name="value"
-              className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field"
             >
               {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
@@ -125,7 +125,7 @@ export function SkillLogger({ skills, defaultSport }: { skills: SkillOption[]; d
             <label className="text-xs text-zinc-500">Result</label>
             <select
               name="value"
-              className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+              className="input-field"
             >
               <option value="1">Pass</option>
               <option value="0">Fail</option>
@@ -139,14 +139,11 @@ export function SkillLogger({ skills, defaultSport }: { skills: SkillOption[]; d
             type="text"
             name="notes"
             placeholder="optional"
-            className="rounded-md border border-zinc-800 bg-black px-2 py-1.5 text-sm text-white"
+            className="input-field"
           />
         </div>
 
-        <button
-          type="submit"
-          className="rounded-md bg-emerald-600 px-4 py-1.5 text-sm font-medium text-black hover:bg-emerald-500"
-        >
+        <button type="submit" className="btn-primary">
           Log
         </button>
       </div>
