@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import type { MealType } from "@/lib/supabase/types";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { LineChart, type LineChartPoint } from "../weight-room/LineChart";
+import { PhotoFoodLogger } from "./PhotoFoodLogger";
 import { addFood, deleteFood, deleteMealLog, logQuickAdd, logSavedFood } from "./actions";
 
 const MACRO_COLORS: Record<string, string> = {
@@ -123,6 +124,8 @@ export default async function NutritionPage({
       {params.error && (
         <p className="rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">{params.error}</p>
       )}
+
+      <PhotoFoodLogger loggedDate={date} />
 
       <div className="grid gap-3 sm:grid-cols-4">
         <TotalCard label="Calories" value={totals.calories} target={targets.calories} unit="" />

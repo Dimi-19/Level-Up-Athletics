@@ -4,11 +4,36 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { MealType } from "@/lib/supabase/types";
+import { analyzeFoodPhoto, type AnalyzeResult } from "@/lib/foodVision";
 
 const PATH = "/nutrition";
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 
 function fail(error: { message: string }): never {
   redirect(`${PATH}?error=${encodeURIComponent(error.message)}`);
+}
+
+export async function scanFoodPhoto(formData: FormData): Promise<AnalyzeResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "You're signed out — refresh and log back in." };
+
+  const file = formData.get("photo");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: "No photo was received." };
+  }
+  if (file.size > MAX_PHOTO_BYTES) {
+    return { ok: false, error: "That photo is too large — try a smaller image (under 8MB)." };
+  }
+  if (!file.type.startsWith("image/")) {
+    return { ok: false, error: "That file isn't an image." };
+  }
+
+  const bytes = await file.arrayBuffer();
+  const base64 = Buffer.from(bytes).toString("base64");
+  return analyzeFoodPhoto(base64, file.type);
 }
 
 export async function addFood(formData: FormData) {
