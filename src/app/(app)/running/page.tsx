@@ -4,6 +4,8 @@ import { kmToMi } from "@/lib/units";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LineChart, type LineChartPoint } from "../weight-room/LineChart";
 import { deleteRun, logRun } from "./actions";
+import { RunTracker } from "./RunTrackerLoader";
+import { RunRouteMap } from "./RunRouteMapLoader";
 
 const STANDARD_DISTANCES_KM = [
   { label: "1 mi", km: 1.60934, tolerancePct: 0.03 },
@@ -81,7 +83,11 @@ export default async function RunningPage({
         <p className="rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">{params.error}</p>
       )}
 
-      <div className="card">
+      <RunTracker unit={unit} />
+
+      <details>
+        <summary className="cursor-pointer text-sm text-emerald-400 hover:underline">Or log a run manually</summary>
+      <div className="card mt-3">
         <h2 className="section-title">
           <Footprints className="h-4 w-4 text-zinc-500" /> Log a run
         </h2>
@@ -158,6 +164,7 @@ export default async function RunningPage({
           </button>
         </form>
       </div>
+      </details>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="card">
@@ -208,10 +215,8 @@ export default async function RunningPage({
             <EmptyState icon={Footprints} title="No runs logged yet" description="Log your first run above." />
           ) : (
             runs.map((run) => (
-              <div
-                key={run.id}
-                className="flex items-center justify-between rounded-xl border border-white/5 bg-black/30 px-3 py-2"
-              >
+              <div key={run.id} className="rounded-xl border border-white/5 bg-black/30 px-3 py-2">
+              <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-white">
                     {toDisplayDistance(run.distance_km).toFixed(2)} {unit} in {formatDuration(run.duration_seconds)}{" "}
@@ -235,6 +240,15 @@ export default async function RunningPage({
                     Remove
                   </button>
                 </form>
+              </div>
+              {run.route && run.route.length > 0 && (
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-xs text-emerald-400 hover:underline">View route</summary>
+                  <div className="mt-2">
+                    <RunRouteMap route={run.route} />
+                  </div>
+                </details>
+              )}
               </div>
             ))
           )}

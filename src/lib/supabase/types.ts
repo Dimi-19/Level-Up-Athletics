@@ -32,6 +32,12 @@ export type LogTypeCode =
   | "LRN";
 export type SkillLogData = Record<string, number | string | null>;
 
+export interface RoutePoint {
+  lat: number;
+  lng: number;
+  t: number;
+}
+
 export interface PassportSnapshot {
   fullName: string;
   sport: string | null;
@@ -599,6 +605,7 @@ export type Database = {
           rpe: number | null;
           shoe: string | null;
           notes: string | null;
+          route: RoutePoint[] | null;
           created_at: string;
         };
         Insert: {
@@ -610,6 +617,7 @@ export type Database = {
           rpe?: number | null;
           shoe?: string | null;
           notes?: string | null;
+          route?: RoutePoint[] | null;
           created_at?: string;
         };
         Update: Record<string, never>;

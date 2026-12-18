@@ -1683,3 +1683,10 @@ create policy "users can delete their own session skills"
   on public.session_skills for delete
   to authenticated
   using (public.owns_skill_session(skill_session_id));
+
+-- ===== migration 016: GPS route storage =====
+-- Level Up Athletics — migration 016: GPS route storage for Running.
+-- Run this in the SQL Editor after 015_training_sessions.sql has been applied.
+-- Safe to run more than once.
+
+alter table public.runs add column if not exists route jsonb;

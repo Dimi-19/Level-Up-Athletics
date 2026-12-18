@@ -35,6 +35,16 @@ export async function logRun(formData: FormData) {
   const distanceKm = profile?.units_distance === "mi" ? miToKm(distanceInput) : distanceInput;
   const rpe = rpeRaw ? Number(rpeRaw) : null;
 
+  const routeRaw = String(formData.get("route") ?? "");
+  let route = null;
+  if (routeRaw) {
+    try {
+      route = JSON.parse(routeRaw);
+    } catch {
+      route = null;
+    }
+  }
+
   const { error } = await supabase.from("runs").insert({
     user_id: user.id,
     run_date: runDate,
@@ -43,6 +53,7 @@ export async function logRun(formData: FormData) {
     rpe,
     shoe,
     notes,
+    route,
   });
 
   if (error) fail(error);
