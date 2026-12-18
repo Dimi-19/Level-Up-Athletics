@@ -3,6 +3,7 @@ import { LogOut } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { signOut } from "./actions";
 import { Sidebar } from "./Sidebar";
+import { AssistantWidget } from "./assistant/AssistantWidget";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { profile } = await requireUser();
@@ -40,6 +41,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8">{children}</main>
       </div>
+      <AssistantWidget />
     </div>
   );
 }
