@@ -1,10 +1,11 @@
-import { Target, TrendingUp, History, PlusCircle } from "lucide-react";
+import { Target, TrendingUp, History, PlusCircle, Play } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { tierForLogCount } from "@/lib/trainingRank";
 import { isoWeekKey } from "@/lib/streak";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LOG_TYPES } from "@/lib/logTypes";
 import { addSkill, deleteSkill, deleteSkillLog } from "./actions";
+import { startSkillSession } from "./session/actions";
 import { SkillLogger } from "./SkillLogger";
 import { LineChart, type LineChartPoint } from "../weight-room/LineChart";
 
@@ -18,11 +19,12 @@ export default async function TrainingPage({
 
   const [{ data: skillsData }, { data: allLogDates }, { data: logsData }] = await Promise.all([
     supabase.from("skills").select("*").order("sport", { ascending: true }).order("name", { ascending: true }),
-    supabase.from("skill_logs").select("skill_id, logged_date").eq("user_id", user.id),
+    supabase.from("skill_logs").select("skill_id, logged_date").eq("user_id", user.id).eq("is_confirmed", true),
     supabase
       .from("skill_logs")
       .select("*")
       .eq("user_id", user.id)
+      .eq("is_confirmed", true)
       .order("logged_date", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(50),
@@ -57,6 +59,7 @@ export default async function TrainingPage({
     .sort((a, b) => b.count - a.count);
 
   const customSkills = skills.filter((s) => s.created_by === user.id);
+  const sports = Array.from(new Set(skills.map((s) => s.sport))).sort();
 
   return (
     <div className="space-y-8">
@@ -74,7 +77,38 @@ export default async function TrainingPage({
         <p className="rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">{params.error}</p>
       )}
 
-      <SkillLogger skills={skills} defaultSport={profile?.sport ?? null} />
+      <div className="card-accent">
+        <h2 className="section-title">
+          <Play className="h-4 w-4 text-emerald-400" /> Start a training session
+        </h2>
+        <p className="mt-1 text-xs text-zinc-400">
+          Liftoff-style flow: pick a sport, add drills as you go, log entries live with a running session timer.
+        </p>
+        <form action={startSkillSession} className="mt-3 flex flex-wrap items-end gap-3">
+          <div className="flex flex-col">
+            <label className="text-xs text-zinc-500">Sport</label>
+            <select name="sport" defaultValue={profile?.sport ?? sports[0] ?? "General"} className="input-field min-w-[180px]">
+              {sports.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" className="btn-primary">
+            <Play className="h-4 w-4" /> Start session
+          </button>
+        </form>
+      </div>
+
+      <details>
+        <summary className="cursor-pointer text-sm text-emerald-400 hover:underline">
+          Or log a single drill without starting a session
+        </summary>
+        <div className="mt-3">
+          <SkillLogger skills={skills} defaultSport={profile?.sport ?? null} />
+        </div>
+      </details>
 
       <div className="card">
         <h2 className="section-title">

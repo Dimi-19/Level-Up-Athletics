@@ -652,6 +652,8 @@ export type Database = {
           data: SkillLogData;
           notes: string | null;
           video_url: string | null;
+          skill_session_id: string | null;
+          is_confirmed: boolean;
           created_at: string;
         };
         Insert: {
@@ -664,6 +666,52 @@ export type Database = {
           data?: SkillLogData;
           notes?: string | null;
           video_url?: string | null;
+          skill_session_id?: string | null;
+          is_confirmed?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          duration_min?: number | null;
+          rpe?: number | null;
+          data?: SkillLogData;
+          notes?: string | null;
+          is_confirmed?: boolean;
+        };
+        Relationships: [];
+      };
+      skill_sessions: {
+        Row: {
+          id: string;
+          user_id: string;
+          sport: string;
+          started_at: string;
+          ended_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          sport: string;
+          started_at?: string;
+          ended_at?: string | null;
+        };
+        Update: {
+          ended_at?: string | null;
+        };
+        Relationships: [];
+      };
+      session_skills: {
+        Row: {
+          id: string;
+          skill_session_id: string;
+          skill_id: string;
+          position: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          skill_session_id: string;
+          skill_id: string;
+          position?: number;
           created_at?: string;
         };
         Update: Record<string, never>;

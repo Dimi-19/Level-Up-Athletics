@@ -20,7 +20,7 @@ export default async function ProfilePage({
   const [{ data: logs }, setsByExercise, { data: skillLogs }, earnedBadgeIds] = await Promise.all([
     supabase.from("workout_logs").select("performed_at").eq("user_id", user.id),
     getConfirmedSetsByExercise(supabase),
-    supabase.from("skill_logs").select("skill_id").eq("user_id", user.id),
+    supabase.from("skill_logs").select("skill_id").eq("user_id", user.id).eq("is_confirmed", true),
     evaluateBadges(supabase, user.id),
   ]);
 

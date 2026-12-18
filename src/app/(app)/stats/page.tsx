@@ -27,7 +27,7 @@ export default async function StatsPage() {
     getConfirmedSetsByExercise(supabase),
     supabase.from("workout_sessions").select("id, started_at").eq("user_id", user.id),
     supabase.from("runs").select("run_date, distance_km").eq("user_id", user.id),
-    supabase.from("skill_logs").select("logged_date, skill_id").eq("user_id", user.id),
+    supabase.from("skill_logs").select("logged_date, skill_id").eq("user_id", user.id).eq("is_confirmed", true),
     supabase.from("film_sessions").select("id").eq("user_id", user.id),
     supabase.from("film_clips").select("id").eq("user_id", user.id),
     supabase.from("meal_logs").select("logged_date").eq("user_id", user.id),

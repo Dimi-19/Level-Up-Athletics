@@ -31,7 +31,7 @@ export async function buildPassportSnapshot(supabase: Client, userId: string): P
     getConfirmedSetsByExercise(supabase),
     supabase.from("runs").select("*").eq("user_id", userId),
     supabase.from("skills").select("*"),
-    supabase.from("skill_logs").select("skill_id, logged_date").eq("user_id", userId),
+    supabase.from("skill_logs").select("skill_id, logged_date").eq("user_id", userId).eq("is_confirmed", true),
     supabase.from("workout_sessions").select("started_at").eq("user_id", userId),
     evaluateBadges(supabase, userId),
   ]);
