@@ -5,12 +5,21 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { MealType } from "@/lib/supabase/types";
 import { analyzeFoodPhoto, type AnalyzeResult } from "@/lib/foodVision";
+import { searchFoodDatabase as searchFoodDb, lookupBarcode as lookupBarcodeInDb } from "@/lib/foodDatabase";
 
 const PATH = "/nutrition";
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 
 function fail(error: { message: string }): never {
   redirect(`${PATH}?error=${encodeURIComponent(error.message)}`);
+}
+
+export async function searchFoodDatabase(query: string) {
+  return searchFoodDb(query);
+}
+
+export async function lookupBarcode(barcode: string) {
+  return lookupBarcodeInDb(barcode);
 }
 
 export async function scanFoodPhoto(formData: FormData): Promise<AnalyzeResult> {
