@@ -40,3 +40,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# iOS (Capacitor) — the Xcode project itself is committed; build
+# artifacts and dependency caches are not.
+ios/App/Pods/
+ios/App/build/
+ios/App/DerivedData/
+ios/.build/
+*.xcuserstate
+xcuserdata/
