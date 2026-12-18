@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { SkillCategory } from "@/lib/supabase/types";
+import type { LogTypeCode, SkillLogData } from "@/lib/supabase/types";
+import { LOG_TYPES } from "@/lib/logTypes";
 
 const PATH = "/training";
 
@@ -20,16 +21,15 @@ export async function addSkill(formData: FormData) {
 
   const sport = String(formData.get("sport") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
-  const category = String(formData.get("category") ?? "") as SkillCategory;
-  const unitLabel = String(formData.get("unitLabel") ?? "").trim();
+  const logType = String(formData.get("logType") ?? "") as LogTypeCode;
 
   if (!sport || !name) fail({ message: "Sport and skill name are required." });
+  if (!LOG_TYPES[logType]) fail({ message: "Pick a valid log type." });
 
   const { error } = await supabase.from("skills").insert({
     sport,
     name,
-    category,
-    unit_label: unitLabel,
+    log_type: logType,
     created_by: user.id,
   });
 
@@ -53,19 +53,31 @@ export async function logSkill(formData: FormData) {
 
   const skillId = String(formData.get("skillId") ?? "");
   const loggedDate = String(formData.get("loggedDate") ?? "") || new Date().toISOString().slice(0, 10);
-  const valueRaw = String(formData.get("value") ?? "");
+  const durationRaw = String(formData.get("durationMin") ?? "");
+  const rpeRaw = String(formData.get("rpe") ?? "");
   const notes = String(formData.get("notes") ?? "").trim() || null;
+  const videoUrl = String(formData.get("videoUrl") ?? "").trim() || null;
+  const logType = String(formData.get("logType") ?? "") as LogTypeCode;
 
   if (!skillId) fail({ message: "Pick a skill to log." });
 
-  const value = valueRaw ? Number(valueRaw) : null;
+  const fieldDefs = LOG_TYPES[logType]?.fields ?? [];
+  const data: SkillLogData = {};
+  for (const field of fieldDefs) {
+    const raw = formData.get(field.key);
+    if (raw == null || raw === "") continue;
+    data[field.key] = field.type === "number" ? Number(raw) : String(raw);
+  }
 
   const { error } = await supabase.from("skill_logs").insert({
     user_id: user.id,
     skill_id: skillId,
     logged_date: loggedDate,
-    value,
+    duration_min: durationRaw ? Number(durationRaw) : null,
+    rpe: rpeRaw ? Number(rpeRaw) : null,
+    data,
     notes,
+    video_url: videoUrl,
   });
 
   if (error) fail(error);

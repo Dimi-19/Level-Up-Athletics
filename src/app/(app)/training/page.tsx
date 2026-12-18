@@ -3,16 +3,10 @@ import { requireUser } from "@/lib/auth";
 import { tierForLogCount } from "@/lib/trainingRank";
 import { isoWeekKey } from "@/lib/streak";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LOG_TYPES } from "@/lib/logTypes";
 import { addSkill, deleteSkill, deleteSkillLog } from "./actions";
 import { SkillLogger } from "./SkillLogger";
 import { LineChart, type LineChartPoint } from "../weight-room/LineChart";
-
-function formatValue(category: string, value: number | null, unitLabel: string): string {
-  if (value == null) return "—";
-  if (category === "binary") return value === 1 ? "Pass" : "Fail";
-  if (category === "rating") return `${value}/10`;
-  return `${value}${unitLabel ? ` ${unitLabel}` : ""}`;
-}
 
 export default async function TrainingPage({
   searchParams,
@@ -70,7 +64,10 @@ export default async function TrainingPage({
         <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
           <Target className="h-6 w-6 text-amber-400" /> Training
         </h1>
-        <p className="mt-1 text-sm text-zinc-400">Pick your sport, pick a skill, log a session.</p>
+        <p className="mt-1 text-sm text-zinc-400">
+          Pick your sport, pick a skill, log a session — a starter drill library across 13 sports, routed through
+          17 log types.
+        </p>
       </div>
 
       {params.error && (
@@ -103,7 +100,9 @@ export default async function TrainingPage({
             {skillRanks.map(({ skill, count, tier }) => (
               <div key={skill.id} className="rounded-xl border border-white/5 bg-black/30 p-3">
                 <p className="text-sm text-white">{skill.name}</p>
-                <p className="text-xs text-zinc-500">{skill.sport}</p>
+                <p className="text-xs text-zinc-500">
+                  {skill.sport} · {skill.subcategory}
+                </p>
                 <p className="mt-1 text-sm font-semibold" style={{ color: tier.color }}>
                   {tier.name}
                 </p>
@@ -122,34 +121,36 @@ export default async function TrainingPage({
           {logs.length === 0 ? (
             <EmptyState icon={History} title="No sessions logged yet" />
           ) : (
-            logs.map((log) => (
-              <div
-                key={log.id}
-                className="flex items-center justify-between rounded-xl border border-white/5 bg-black/30 px-3 py-2"
-              >
-                <div>
-                  <p className="text-sm text-white">
-                    {log.skill?.name ?? "Unknown skill"}{" "}
-                    <span className="text-zinc-500">
-                      — {formatValue(log.skill?.category ?? "notes", log.value, log.skill?.unit_label ?? "")}
-                    </span>
-                  </p>
-                  <p className="text-xs text-zinc-500">
-                    {log.skill?.sport} ·{" "}
-                    {new Date(`${log.logged_date}T00:00:00`).toLocaleDateString(undefined, {
-                      month: "short",
-                      day: "numeric",
-                    })}
-                    {log.notes ? ` · ${log.notes}` : ""}
-                  </p>
+            logs.map((log) => {
+              const metric = log.skill ? LOG_TYPES[log.skill.log_type]?.formatEntry(log.data) : "—";
+              return (
+                <div
+                  key={log.id}
+                  className="flex items-center justify-between rounded-xl border border-white/5 bg-black/30 px-3 py-2"
+                >
+                  <div>
+                    <p className="text-sm text-white">
+                      {log.skill?.name ?? "Unknown skill"} <span className="text-zinc-500">— {metric}</span>
+                    </p>
+                    <p className="text-xs text-zinc-500">
+                      {log.skill?.sport} ·{" "}
+                      {new Date(`${log.logged_date}T00:00:00`).toLocaleDateString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                      })}
+                      {log.duration_min ? ` · ${log.duration_min} min` : ""}
+                      {log.rpe ? ` · RPE ${log.rpe}` : ""}
+                      {log.notes ? ` · ${log.notes}` : ""}
+                    </p>
+                  </div>
+                  <form action={deleteSkillLog.bind(null, log.id)}>
+                    <button type="submit" className="text-xs text-zinc-600 hover:text-red-400">
+                      Remove
+                    </button>
+                  </form>
                 </div>
-                <form action={deleteSkillLog.bind(null, log.id)}>
-                  <button type="submit" className="text-xs text-zinc-600 hover:text-red-400">
-                    Remove
-                  </button>
-                </form>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>
@@ -167,7 +168,8 @@ export default async function TrainingPage({
               className="flex items-center justify-between rounded-xl border border-white/5 bg-black/30 px-3 py-2"
             >
               <p className="text-sm text-white">
-                {skill.sport} — {skill.name} <span className="text-xs text-zinc-500">({skill.category})</span>
+                {skill.sport} — {skill.name}{" "}
+                <span className="text-xs text-zinc-500">({LOG_TYPES[skill.log_type]?.name ?? skill.log_type})</span>
               </p>
               <form action={deleteSkill.bind(null, skill.id)}>
                 <button type="submit" className="text-xs text-zinc-600 hover:text-red-400">
@@ -188,26 +190,22 @@ export default async function TrainingPage({
                 name="sport"
                 required
                 defaultValue={profile?.sport ?? ""}
-                className="input-field mt-1"
+                className="input-field"
               />
             </div>
             <div className="flex flex-col">
               <label className="text-xs text-zinc-500">Skill name</label>
-              <input type="text" name="name" required className="input-field mt-1" />
+              <input type="text" name="name" required className="input-field" />
             </div>
             <div className="flex flex-col">
-              <label className="text-xs text-zinc-500">Type</label>
-              <select name="category" className="input-field mt-1">
-                <option value="reps">Countable (reps)</option>
-                <option value="timed">Timed (seconds)</option>
-                <option value="rating">Self-rating (1-10)</option>
-                <option value="binary">Pass/fail</option>
-                <option value="notes">Notes only</option>
+              <label className="text-xs text-zinc-500">Log type</label>
+              <select name="logType" className="input-field min-w-[220px]">
+                {Object.entries(LOG_TYPES).map(([code, def]) => (
+                  <option key={code} value={code}>
+                    {def.name}
+                  </option>
+                ))}
               </select>
-            </div>
-            <div className="flex flex-col">
-              <label className="text-xs text-zinc-500">Unit label</label>
-              <input type="text" name="unitLabel" placeholder="e.g. makes" className="input-field mt-1 w-28" />
             </div>
             <button type="submit" className="btn-primary">
               Save skill

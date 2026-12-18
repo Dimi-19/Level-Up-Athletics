@@ -11,8 +11,26 @@ export type PrimaryGoal = "cut" | "maintain" | "bulk";
 export type ExperienceLevel = "beginner" | "intermediate" | "advanced";
 export type MotivationContentType = "quote" | "video" | "podcast";
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
-export type SkillCategory = "reps" | "timed" | "rating" | "binary" | "notes";
 export type ScheduledSessionType = "weight_room" | "run" | "skill" | "game" | "film_study" | "rest";
+export type LogTypeCode =
+  | "MA"
+  | "TGT"
+  | "RAT"
+  | "CNT"
+  | "CLK"
+  | "SPR"
+  | "INT"
+  | "DUR"
+  | "HLD"
+  | "VEL"
+  | "MAX"
+  | "SR"
+  | "SRW"
+  | "LDD"
+  | "RND"
+  | "QLT"
+  | "LRN";
+export type SkillLogData = Record<string, number | string | null>;
 
 export interface PassportSnapshot {
   fullName: string;
@@ -600,19 +618,23 @@ export type Database = {
       skills: {
         Row: {
           id: string;
+          external_id: string | null;
           sport: string;
           name: string;
-          category: SkillCategory;
-          unit_label: string;
+          subcategory: string;
+          skill_trained: string | null;
+          log_type: LogTypeCode;
           created_by: string | null;
           created_at: string;
         };
         Insert: {
           id?: string;
+          external_id?: string | null;
           sport: string;
           name: string;
-          category: SkillCategory;
-          unit_label?: string;
+          subcategory?: string;
+          skill_trained?: string | null;
+          log_type: LogTypeCode;
           created_by?: string | null;
           created_at?: string;
         };
@@ -625,8 +647,11 @@ export type Database = {
           user_id: string;
           skill_id: string;
           logged_date: string;
-          value: number | null;
+          duration_min: number | null;
+          rpe: number | null;
+          data: SkillLogData;
           notes: string | null;
+          video_url: string | null;
           created_at: string;
         };
         Insert: {
@@ -634,8 +659,11 @@ export type Database = {
           user_id: string;
           skill_id: string;
           logged_date?: string;
-          value?: number | null;
+          duration_min?: number | null;
+          rpe?: number | null;
+          data?: SkillLogData;
           notes?: string | null;
+          video_url?: string | null;
           created_at?: string;
         };
         Update: Record<string, never>;
