@@ -819,6 +819,28 @@ export type Database = {
         };
         Relationships: [];
       };
+      whoop_connections: {
+        Row: {
+          user_id: string;
+          access_token: string;
+          refresh_token: string;
+          expires_at: string;
+          connected_at: string;
+        };
+        Insert: {
+          user_id: string;
+          access_token: string;
+          refresh_token: string;
+          expires_at: string;
+          connected_at?: string;
+        };
+        Update: {
+          access_token?: string;
+          refresh_token?: string;
+          expires_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {

@@ -1,4 +1,4 @@
-import { Settings, Lock, Ruler, Bell, Link2, Apple, Shield } from "lucide-react";
+import { Settings, Lock, Ruler, Bell, Link2, Apple, Shield, Activity } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import {
   updateUnits,
@@ -8,14 +8,21 @@ import {
   updateVisibility,
   changePassword,
 } from "./actions";
+import { connectWhoop, disconnectWhoop } from "./whoop-actions";
 
 export default async function SettingsPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string; notice?: string }>;
 }) {
-  const { user, profile } = await requireUser();
+  const { supabase, user, profile } = await requireUser();
   const params = await searchParams;
+
+  const { data: whoopConnection } = await supabase
+    .from("whoop_connections")
+    .select("connected_at")
+    .eq("user_id", user.id)
+    .maybeSingle();
 
   return (
     <div className="space-y-8">
@@ -145,13 +152,36 @@ export default async function SettingsPage({
         <h2 className="section-title">
           <Link2 className="h-4 w-4 text-zinc-500" /> Data &amp; Integrations
         </h2>
-        <p className="mt-1 text-sm text-zinc-500">
-          WHOOP sync isn&apos;t connected yet — these toggles just set your preference for when it is.
-        </p>
+
+        <div className="mt-3 flex items-center justify-between rounded-xl border border-white/5 bg-black/30 p-3">
+          <div className="flex items-center gap-2">
+            <Activity className="h-4 w-4 text-red-400" />
+            <div>
+              <p className="text-sm text-white">WHOOP</p>
+              <p className="text-xs text-zinc-500">
+                {whoopConnection ? `Connected since ${new Date(whoopConnection.connected_at).toLocaleDateString()}` : "Not connected"}
+              </p>
+            </div>
+          </div>
+          {whoopConnection ? (
+            <form action={disconnectWhoop}>
+              <button type="submit" className="btn-ghost !px-3 !py-1.5 text-xs hover:text-red-400">
+                Disconnect
+              </button>
+            </form>
+          ) : (
+            <form action={connectWhoop}>
+              <button type="submit" className="btn-secondary !px-3 !py-1.5 text-xs">
+                Connect
+              </button>
+            </form>
+          )}
+        </div>
+
         <form action={updateIntegrations} className="mt-4 space-y-2">
           <label className="flex items-center gap-2 text-sm text-zinc-300">
             <input type="checkbox" name="whoopSync" defaultChecked={profile?.whoop_sync_enabled} />
-            Sync with WHOOP
+            Use WHOOP recovery/strain data where relevant in the app
           </label>
           <label className="flex items-center gap-2 text-sm text-zinc-300">
             <input type="checkbox" name="whoopBurnOverride" defaultChecked={profile?.whoop_burn_override} />
